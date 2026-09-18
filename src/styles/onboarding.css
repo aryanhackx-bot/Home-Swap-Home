@@ -1,0 +1,465 @@
+/* Multi-Step Onboarding Wizard & Natural Language LLM Assistant */
+
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(10px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.3s ease;
+}
+
+.onboarding-modal {
+  background: #ffffff;
+  width: 100%;
+  max-width: 540px;
+  max-height: 92vh;
+  border-radius: 28px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Onboarding Header & Step Tracker */
+.onboarding-header {
+  padding: 20px 24px 14px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--nb-border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.onboarding-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.onboarding-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.onboarding-step-counter {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nb-red);
+  background: var(--nb-red-soft);
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+
+.onboarding-progress-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-track-step {
+  flex: 1;
+  height: 5px;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  transition: all 0.3s ease;
+}
+
+.progress-track-step.active {
+  background: var(--nb-red);
+}
+
+.progress-track-step.completed {
+  background: var(--nb-teal);
+}
+
+/* Onboarding Body Scroll Area */
+.onboarding-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.onboarding-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.onboarding-subtitle {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+/* Step 1: Welcome Banner */
+.welcome-hero-card {
+  background: linear-gradient(135deg, #fff5f5, #f0fdfa);
+  border: 1px solid #fed7aa;
+  border-radius: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.welcome-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: #334155;
+}
+
+.welcome-feature-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nb-teal);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+}
+
+/* Step 2: List My House Form Fields */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.form-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--nb-border);
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--nb-dark);
+  transition: border-color 0.2s;
+  background: #ffffff;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--nb-red);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.chips-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip-option {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 500;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.chip-option.selected {
+  background: var(--nb-red-soft);
+  color: var(--nb-red-dark);
+  border-color: var(--nb-red);
+  font-weight: 600;
+}
+
+/* Step 3: NoBroker AI Tenancy & Iris Verification Scanner */
+.verification-scan-card {
+  background: #0f172a;
+  border-radius: 20px;
+  padding: 24px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.laser-scanner-box {
+  width: 100%;
+  height: 140px;
+  border: 2px dashed #009587;
+  border-radius: 14px;
+  background: rgba(0, 149, 135, 0.08);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 16px 0;
+  overflow: hidden;
+}
+
+.laser-beam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #00ffc4, #009587, transparent);
+  box-shadow: 0 0 15px #00ffc4;
+  animation: laserScan 2s infinite ease-in-out;
+}
+
+@keyframes laserScan {
+  0% { top: 0%; }
+  50% { top: 96%; }
+  100% { top: 0%; }
+}
+
+.iris-scan-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 2px solid #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.iris-pulse-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.4);
+  animation: ping 1.8s infinite;
+}
+
+@keyframes ping {
+  0% { transform: scale(0.9); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+.verification-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #009587;
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  box-shadow: 0 4px 14px rgba(0, 149, 135, 0.4);
+  margin-top: 10px;
+}
+
+/* Step 4: Natural Language Query Dialog with Signature Red Glow */
+.nl-chat-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 280px;
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.chat-bubble.assistant {
+  background: #ffffff;
+  color: #1e293b;
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid #e2e8f0;
+}
+
+.chat-bubble.user {
+  background: var(--nb-red);
+  color: #ffffff;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+
+/* The Signature Dialog Box with Subtle Red Glow */
+.nl-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nl-input-box {
+  width: 100%;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid #fd3752;
+  box-shadow: 0 0 0 3px rgba(253, 55, 82, 0.15), 0 0 20px rgba(253, 55, 82, 0.28);
+  display: flex;
+  align-items: center;
+  padding: 6px 10px 6px 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nl-input-box:focus-within {
+  box-shadow: 0 0 0 4px rgba(253, 55, 82, 0.25), 0 0 26px rgba(253, 55, 82, 0.45);
+}
+
+.nl-input-field {
+  flex: 1;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: #1e293b;
+  outline: none;
+  background: transparent;
+}
+
+.nl-send-btn {
+  background: var(--nb-red);
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s;
+  box-shadow: 0 2px 8px rgba(253, 55, 82, 0.35);
+}
+
+.nl-send-btn:hover {
+  transform: scale(1.06);
+  background: var(--nb-red-dark);
+}
+
+.quick-prompts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick-prompt-chip {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.quick-prompt-chip:hover {
+  border-color: var(--nb-red);
+  color: var(--nb-red-dark);
+  background: var(--nb-red-soft);
+}
+
+/* Structured JSON Payload Inspector Drawer */
+.json-payload-preview {
+  background: #0f172a;
+  border-radius: 12px;
+  padding: 12px;
+  font-family: monospace;
+  font-size: 11px;
+  color: #38bdf8;
+  max-height: 120px;
+  overflow-y: auto;
+  border: 1px solid #334155;
+}
+
+/* Onboarding Footer CTA Bar */
+.onboarding-footer {
+  padding: 14px 24px;
+  background: #ffffff;
+  border-top: 1px solid var(--nb-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.onboarding-back-btn {
+  background: transparent;
+  border: 1px solid var(--nb-border);
+  color: #64748b;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.onboarding-back-btn:hover {
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+.onboarding-next-btn {
+  background: var(--nb-red);
+  border: none;
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 11px 26px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(253, 55, 82, 0.35);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.onboarding-next-btn:hover {
+  background: var(--nb-red-dark);
+  transform: translateY(-1px);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}

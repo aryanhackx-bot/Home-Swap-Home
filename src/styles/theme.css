@@ -1,0 +1,428 @@
+/* NoBroker Swap Design System & Core Theme */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* NoBroker Brand Colors */
+  --nb-red: #fd3752;
+  --nb-red-dark: #d31831;
+  --nb-red-soft: #ffebee;
+  --nb-teal: #009587;
+  --nb-teal-dark: #007a6f;
+  --nb-teal-light: #e0f2f1;
+  --nb-dark: #222222;
+  --nb-gray: #424242;
+  --nb-gray-muted: #757575;
+  --nb-border: #e0e0e0;
+  --nb-border-light: #eeeeee;
+  --nb-bg: #f5f7fa;
+  --nb-card-bg: #ffffff;
+  --nb-amber: #ff9800;
+  --nb-blue: #1976d2;
+
+  /* Typography */
+  --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Shadows & Elevations */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+  --shadow-red-glow: 0 0 0 2px rgba(253, 55, 82, 0.25), 0 0 20px rgba(253, 55, 82, 0.35);
+
+  /* Device frame dimensions */
+  --app-max-width: 420px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-body);
+  background: #0f172a;
+  color: var(--nb-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+/* Device Mode Switcher floating bar (Desktop view bar) */
+.device-mode-bar {
+  position: fixed;
+  top: 12px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.mode-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+  background: var(--nb-red);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(253, 55, 82, 0.4);
+}
+
+.mode-btn:hover:not(.active) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.reset-onboarding-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #cbd5e1;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+.reset-onboarding-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+/* Device Shell / View Container */
+.app-viewport {
+  margin-top: 60px;
+  margin-bottom: 24px;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Android Flagship Phone Frame Mode */
+.app-viewport.mode-mobile {
+  width: 100%;
+  max-width: 430px;
+  height: 900px;
+  background: #000000;
+  border-radius: 48px;
+  padding: 10px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7), 0 0 0 3px #334155;
+  position: relative;
+  overflow: hidden;
+}
+
+.phone-screen {
+  background: #ffffff;
+  width: 100%;
+  height: 100%;
+  border-radius: 40px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Android Status Bar */
+.android-status-bar {
+  height: 38px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-heading);
+  z-index: 100;
+  position: relative;
+}
+
+.camera-cutout {
+  width: 14px;
+  height: 14px;
+  background: #000000;
+  border-radius: 50%;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 12px;
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+/* Android Bottom Gesture Bar */
+.android-gesture-bar {
+  height: 16px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gesture-line {
+  width: 120px;
+  height: 4px;
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+/* Desktop Widescreen Dashboard Mode */
+.app-viewport.mode-desktop {
+  width: 95%;
+  max-width: 1320px;
+  height: calc(100vh - 90px);
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.app-viewport.mode-desktop .phone-screen {
+  border-radius: 24px;
+}
+
+.app-viewport.mode-desktop .android-status-bar,
+.app-viewport.mode-desktop .android-gesture-bar,
+.app-viewport.mode-desktop .camera-cutout {
+  display: none;
+}
+
+/* App Header (NoBroker brand & live route) */
+.app-header {
+  height: 64px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--nb-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  flex-shrink: 0;
+  z-index: 90;
+}
+
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-logo-img {
+  height: 26px;
+  width: auto;
+}
+
+.swap-badge-pill {
+  background: linear-gradient(135deg, var(--nb-red), #e11d48);
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 6px rgba(253, 55, 82, 0.35);
+}
+
+.route-pill-btn {
+  background: var(--nb-teal-light);
+  color: var(--nb-teal-dark);
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 149, 135, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.route-pill-btn:hover {
+  background: #ccebe8;
+  transform: translateY(-1px);
+}
+
+.header-action-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: none;
+  color: var(--nb-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.header-action-icon:hover {
+  background: #e2e8f0;
+}
+
+.notification-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--nb-red);
+  border-radius: 50%;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: 2px solid #ffffff;
+}
+
+/* App Main Body Layout */
+.app-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  background: var(--nb-bg);
+}
+
+/* Responsive Desktop Split Columns */
+.desktop-side-panel {
+  display: none;
+  width: 340px;
+  padding: 20px;
+  background: #ffffff;
+  border-right: 1px solid var(--nb-border-light);
+  overflow-y: auto;
+}
+
+.desktop-insights-panel {
+  display: none;
+  width: 340px;
+  padding: 20px;
+  background: #ffffff;
+  border-left: 1px solid var(--nb-border-light);
+  overflow-y: auto;
+}
+
+.app-viewport.mode-desktop .desktop-side-panel,
+.app-viewport.mode-desktop .desktop-insights-panel {
+  display: block;
+}
+
+.center-deck-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 12px;
+  overflow: hidden;
+}
+
+/* Bottom Navigation Bar (Mobile) */
+.bottom-nav {
+  height: 60px;
+  background: #ffffff;
+  border-top: 1px solid var(--nb-border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-shrink: 0;
+  z-index: 90;
+}
+
+.nav-item {
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--nb-gray-muted);
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 12px;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.nav-item.active {
+  color: var(--nb-red);
+  font-weight: 600;
+}
+
+.nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 12px;
+  background: var(--nb-red);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 9999px;
+}
+
+/* Signature NoBroker Red Glow Utility */
+.nb-red-glow {
+  border: 1.5px solid var(--nb-red) !important;
+  box-shadow: 0 0 0 3px rgba(253, 55, 82, 0.15), 0 0 20px rgba(253, 55, 82, 0.3) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Animations */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 2px rgba(253, 55, 82, 0.2), 0 0 15px rgba(253, 55, 82, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(253, 55, 82, 0.35), 0 0 25px rgba(253, 55, 82, 0.45);
+  }
+}
+
+.pulse-glow {
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}

@@ -1,0 +1,594 @@
+/* Hinge-Inspired Premium Full-Height House Swap Deck & Overlaid Actions */
+
+.deck-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.card-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 410px;
+  perspective: 1200px;
+}
+
+/* Premium Hinge-Style Full-Height Card */
+.swap-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 26px;
+  background: var(--nb-card-bg);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: grab;
+  touch-action: pan-y;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, box-shadow 0.35s ease;
+  will-change: transform, opacity;
+  user-select: none;
+}
+
+.swap-card:active {
+  cursor: grabbing;
+}
+
+/* 3D Stacking hierarchy */
+.swap-card.card-pos-0 {
+  z-index: 5;
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.swap-card.card-pos-1 {
+  z-index: 4;
+  transform: translate3d(0, 8px, 0) scale(0.97);
+  opacity: 0.95;
+  pointer-events: none;
+}
+
+.swap-card.card-pos-2 {
+  z-index: 3;
+  transform: translate3d(0, 16px, 0) scale(0.94);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.swap-card.card-pos-hidden {
+  z-index: 1;
+  transform: translate3d(0, 24px, 0) scale(0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Swipe Discard Animations */
+.swap-card.fly-right {
+  transform: translate3d(140%, 40px, 0) rotate(30deg) !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.swap-card.fly-left {
+  transform: translate3d(-140%, 40px, 0) rotate(-30deg) !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.swap-card.fly-up {
+  transform: translate3d(0, -140%, 0) scale(1.08) !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* Dynamic Stamp Overlays */
+.stamp {
+  position: absolute;
+  top: 45px;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  padding: 8px 22px;
+  border-radius: 12px;
+  text-transform: uppercase;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.stamp-like {
+  right: 25px;
+  color: #009587;
+  border: 4.5px solid #009587;
+  transform: rotate(14deg);
+  background: rgba(0, 149, 135, 0.18);
+}
+
+.stamp-nope {
+  left: 25px;
+  color: #fd3752;
+  border: 4.5px solid #fd3752;
+  transform: rotate(-14deg);
+  background: rgba(253, 55, 82, 0.18);
+}
+
+.stamp-super {
+  left: 50%;
+  transform: translateX(-50%) rotate(0deg);
+  color: #3b82f6;
+  border: 4.5px solid #3b82f6;
+  background: rgba(59, 130, 246, 0.2);
+}
+
+/* Card Photo Hero Section */
+.card-media {
+  position: relative;
+  height: 290px;
+  width: 100%;
+  background: #0f172a;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.25s ease;
+}
+
+.carousel-indicators {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  z-index: 25;
+  padding: 0 16px;
+}
+
+.carousel-indicator-bar {
+  flex: 1;
+  max-width: 50px;
+  height: 3.5px;
+  background: rgba(255, 255, 255, 0.45);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+.carousel-indicator-bar.active {
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+.carousel-touch-left,
+.carousel-touch-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 48%;
+  z-index: 15;
+  cursor: pointer;
+}
+
+.carousel-touch-left { left: 0; }
+.carousel-touch-right { right: 0; }
+
+.verified-stamp-badge {
+  position: absolute;
+  top: 24px;
+  left: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  color: var(--nb-teal-dark);
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  z-index: 20;
+}
+
+.verified-stamp-badge svg {
+  color: var(--nb-teal);
+}
+
+.card-gradient-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 110px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.card-media-bottom-info {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  z-index: 20;
+  color: #ffffff;
+}
+
+.ml-bilateral-pill {
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(8px);
+  padding: 5px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(0, 149, 135, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  color: #5eead4;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.ml-bilateral-pill:hover {
+  transform: scale(1.04);
+}
+
+.ml-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #14b8a6;
+  box-shadow: 0 0 10px #14b8a6;
+  animation: pulseGlow 1.5s infinite;
+}
+
+.photo-counter-pill {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* FLOATING OVERLAID ACTION BUTTONS (NoBroker/Hinge Style) */
+.floating-card-actions {
+  position: absolute;
+  bottom: 22px;
+  right: 20px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.floating-pass-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  color: #64748b;
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.floating-pass-btn:hover {
+  transform: scale(1.1);
+  color: var(--nb-red);
+  border-color: #fecdd3;
+  background: #fff5f5;
+}
+
+.floating-pass-btn:active {
+  transform: scale(0.92);
+}
+
+.floating-like-btn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--nb-red), #e11d48);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 10px 25px rgba(253, 55, 82, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.floating-like-btn:hover {
+  transform: scale(1.12);
+  box-shadow: 0 12px 30px rgba(253, 55, 82, 0.6);
+}
+
+.floating-like-btn:active {
+  transform: scale(0.92);
+}
+
+/* Scrollable Card Body Details (Hinge Prompt Sections) */
+.card-details {
+  flex: 1;
+  padding: 16px 18px 80px 18px; /* Bottom padding so content isn't blocked by floating buttons */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Price & Locality Header */
+.card-price-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.card-rent {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--nb-dark);
+  letter-spacing: -0.5px;
+}
+
+.card-rent-period {
+  font-size: 14px;
+  color: var(--nb-gray-muted);
+  font-weight: 500;
+}
+
+.rent-delta-badge {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+
+.rent-delta-badge.favorable {
+  background: #e6f4ea;
+  color: #137333;
+}
+
+.card-title-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-property-title {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.35;
+}
+
+.card-location-sub {
+  font-size: 14px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 500;
+}
+
+/* Hinge-Style Modular Prompt Section Container */
+.hinge-section {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.hinge-section-title {
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Requirements Fulfilled Table / List (Clean & Readable) */
+.req-table-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.req-table-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: #f8fafc;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.req-table-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #0f766e;
+  font-weight: 700;
+}
+
+/* Furniture Exchange Section */
+.furniture-swap-box {
+  background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+  border: 1px solid #bbf7d0;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.furniture-pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.furniture-pill {
+  background: #ffffff;
+  border: 1px solid #86efac;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* Tenant Profile Card */
+.tenant-bio-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #fff5f5;
+  border: 1px solid #ffe4e6;
+  border-radius: 16px;
+}
+
+.tenant-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--nb-red);
+}
+
+.tenant-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.tenant-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tenant-name {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.tenant-role {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 1px;
+}
+
+.tenant-relocation-badge {
+  font-size: 11px;
+  color: var(--nb-red-dark);
+  font-weight: 700;
+}
+
+/* Empty State */
+.empty-deck-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 24px;
+  background: #ffffff;
+  border-radius: 26px;
+  box-shadow: var(--shadow-sm);
+  border: 1px dashed #cbd5e1;
+  width: 90%;
+}
+
+.empty-deck-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--nb-teal-light);
+  color: var(--nb-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.empty-deck-title {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.empty-deck-desc {
+  font-size: 14px;
+  color: #64748b;
+  margin-bottom: 22px;
+  line-height: 1.55;
+}
+
+.empty-refresh-btn {
+  background: var(--nb-red);
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(253, 55, 82, 0.35);
+  transition: all 0.2s;
+}
+
+.empty-refresh-btn:hover {
+  background: var(--nb-red-dark);
+  transform: translateY(-2px);
+}
