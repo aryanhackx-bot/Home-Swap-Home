@@ -1,4 +1,4 @@
-// Mutual Match Celebration Modal ("It's a Swap Match! 🎉")
+// Mutual Match Celebration Modal ("It's a Swap Match! ")
 
 import confetti from 'canvas-confetti';
 
@@ -64,7 +64,7 @@ export class MatchCelebrationModal {
     this.containerEl.innerHTML = `
       <div class="match-modal-card">
         <div class="match-header-tag">Mutual Relocation Match</div>
-        <div class="match-title">It's a Swap Match! 🎉</div>
+        <div class="match-title">It's a Swap Match! </div>
         <div class="match-subtitle">
           You and <strong>${tenant.name}</strong> both liked each other's homes! Both properties are verified with zero landlord vacancy liability.
         </div>
@@ -73,11 +73,11 @@ export class MatchCelebrationModal {
         <div class="match-cards-collision">
           <!-- Left: User's Flat -->
           <div class="mini-property-card left-card">
-            <img src="${userHas.photos[0]}" alt="Your Flat" class="mini-card-img" />
+            <img src="${((userHas.photos || [])[0] || {}).url || (userHas.photos || [])[0] || candHas.photos[0]}" alt="Your home" class="mini-card-img" />
             <div class="mini-card-info">
               <div class="mini-card-city">Your Flat</div>
-              <div class="mini-card-loc">Koramangala, BLR</div>
-              <div class="mini-card-rent">₹${userHas.rent.toLocaleString('en-IN')}</div>
+              <div class="mini-card-loc">${userHas.locality || ''}${userHas.city ? `, ${userHas.city}` : ''}</div>
+              <div class="mini-card-rent">₹${(Number(userHas.rent) || 0).toLocaleString('en-IN')}</div>
             </div>
           </div>
 
@@ -91,20 +91,20 @@ export class MatchCelebrationModal {
             <img src="${candHas.photos[0]}" alt="${candHas.title}" class="mini-card-img" />
             <div class="mini-card-info">
               <div class="mini-card-city">${tenant.name.split(' ')[0]}'s Flat</div>
-              <div class="mini-card-loc">${candHas.locality}, PNQ</div>
+              <div class="mini-card-loc">${candHas.locality}, ${candHas.city}</div>
               <div class="mini-card-rent">₹${candHas.rent.toLocaleString('en-IN')}</div>
             </div>
           </div>
         </div>
 
         <div class="match-score-tag">
-          ⚡ ${match.bilateralScore}% Bilateral Compatibility • Rent Parity ₹${candHas.rent - userHas.rent > 0 ? '+' : ''}${(candHas.rent - userHas.rent).toLocaleString('en-IN')}
+           ${(match.requirements || []).filter(r => r.met).length} of ${(match.requirements || []).length} of your requirements met${Number(userHas.rent) ? ` • Rent difference ₹${candHas.rent - userHas.rent > 0 ? '+' : ''}${(candHas.rent - userHas.rent).toLocaleString('en-IN')}` : ''}
         </div>
 
         <div class="match-actions-col">
           <button class="match-chat-btn" id="start-chat-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Start Swap Discussion 💬
+            Start Swap Discussion 
           </button>
           <button class="match-dismiss-btn" id="keep-swapping-btn">
             Keep Swapping Houses

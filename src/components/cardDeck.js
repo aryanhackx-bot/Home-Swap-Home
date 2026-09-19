@@ -1,4 +1,17 @@
-// Tinder/Hinge Hybrid Gesture-Driven House Swap Card Deck
+// Gesture-driven house swap card deck.
+// Each card scrolls as one piece (photos on top, then the owner's chosen section order).
+// Swipe right = like, left = pass. Vertical drags scroll the card. Undo and Super Swap live above the deck.
+
+import { renderRequirementsList } from './requirementsList.js';
+import { normalizeSectionOrder, formatDate } from '../engine/listingRules.js';
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const INFO_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="7.5" x2="12.01" y2="7.5"/></svg>';
+
+export function swapRoleLabel(role) {
+  return role === 'owner' ? 'Owner looking for a swap' : 'Tenant looking for a swap';
+}
 
 export class CardDeck {
   constructor(containerEl, options = {}) {
@@ -8,28 +21,22 @@ export class CardDeck {
     this.history = [];
     this.activePhotoIndices = {};
 
-    // Callbacks
     this.onSwipeRight = options.onSwipeRight || (() => {});
     this.onSwipeLeft = options.onSwipeLeft || (() => {});
     this.onSwipeUp = options.onSwipeUp || (() => {});
-    this.onWhyMatch = options.onWhyMatch || (() => {});
     this.onEmpty = options.onEmpty || (() => {});
+    this.onScrollDirection = options.onScrollDirection || (() => {});
+    this.onHistoryChange = options.onHistoryChange || (() => {});
+    this.renderEmpty = options.renderEmpty || null;
+    // Freemium: premium homes are shown locked to free users
+    this.isLocked = options.isLocked || (() => false);
+    this.onLocked = options.onLocked || (() => {});
 
-    // Touch & Pointer gesture tracking state
     this.isDragging = false;
-    this.startX = 0;
-    this.startY = 0;
-    this.currentX = 0;
-    this.currentY = 0;
     this.activeCardEl = null;
+    this.closeInfo = null;
 
-    this.init();
-  }
-
-  init() {
-    this.container.innerHTML = `
-      <div class="card-stack" id="card-stack-inner"></div>
-    `;
+    this.container.innerHTML = '<div class="card-stack" id="card-stack-inner"></div>';
     this.stackEl = this.container.querySelector('#card-stack-inner');
   }
 
@@ -41,25 +48,27 @@ export class CardDeck {
     this.render();
   }
 
+  get canUndo() {
+    return this.history.length > 0;
+  }
+
   render() {
+    if (this.closeInfo) this.closeInfo();
     this.stackEl.innerHTML = '';
+    this.onHistoryChange(this.canUndo);
+    this.onScrollDirection('up');
 
     if (this.currentIndex >= this.cards.length) {
-      this.renderEmptyState();
+      if (this.renderEmpty) this.renderEmpty(this.stackEl);
+      else this.stackEl.innerHTML = '<div class="empty-deck-state"><div class="empty-deck-title">You have seen every match</div></div>';
       this.onEmpty();
       return;
     }
 
-    // Render top 3 cards
-    const visibleCount = Math.min(3, this.cards.length - this.currentIndex);
-
+    const visibleCount = Math.min(2, this.cards.length - this.currentIndex);
     for (let i = visibleCount - 1; i >= 0; i--) {
-      const cardIndex = this.currentIndex + i;
-      const candidate = this.cards[cardIndex];
-      const cardEl = this.createCardElement(candidate, i);
+      const cardEl = this.createCardElement(this.cards[this.currentIndex + i], i);
       this.stackEl.appendChild(cardEl);
-
-      // Attach pointer gestures only to top card (i === 0)
       if (i === 0) {
         this.activeCardEl = cardEl;
         this.attachGestures(cardEl);
@@ -67,383 +76,294 @@ export class CardDeck {
     }
   }
 
+  sectionHtml(key, candidate) {
+    const has = candidate.userHas;
+    const tenant = candidate.tenant || {};
+    const vibe = has.vibe || {};
+    switch (key) {
+      case 'about':
+        return has.description ? `
+          <section class="hinge-section">
+            <div class="hinge-section-title">About the home</div>
+            <p class="card-paragraph">${esc(has.description)}</p>
+          </section>` : '';
+      case 'vibe': {
+        const pills = [
+          vibe.petFriendly === undefined ? null : (vibe.petFriendly ? 'Pets allowed' : 'No pets'),
+          vibe.foodPreference, vibe.parking, vibe.noiseLevel, vibe.alcoholPolicy ? `Alcohol: ${vibe.alcoholPolicy}` : null
+        ].filter(Boolean);
+        if (!pills.length && !vibe.landlordVibe) return '';
+        return `
+          <section class="hinge-section">
+            <div class="hinge-section-title">House rules & vibe</div>
+            ${vibe.landlordVibe ? `<p class="card-paragraph"><strong>Landlord:</strong> ${esc(vibe.landlordVibe)}</p>` : ''}
+            <div class="pill-row">${pills.map(p => `<span class="info-pill">${esc(p)}</span>`).join('')}</div>
+          </section>`;
+      }
+      case 'furniture':
+        return (has.furnitureAvailable || []).length ? `
+          <section class="hinge-section">
+            <div class="hinge-section-title">Furniture included for swap</div>
+            <p class="card-paragraph muted">Swapping heavy items saves both of you inter-city moving costs.</p>
+            <div class="pill-row">${has.furnitureAvailable.map(f => `<span class="info-pill">${esc(f)}</span>`).join('')}</div>
+          </section>` : '';
+      case 'person':
+        return `
+          <section class="tenant-bio-card">
+            ${tenant.avatar ? `<img src="${esc(tenant.avatar)}" alt="" class="tenant-avatar" />` : `<div class="tenant-avatar initials">${esc((tenant.name || '?').slice(0, 1))}</div>`}
+            <div class="tenant-info">
+              <div class="tenant-name">${esc(tenant.name || 'Swapper')}</div>
+              <div class="swap-role-badge ${tenant.swapRole === 'owner' ? 'owner' : ''}">${swapRoleLabel(tenant.swapRole)}</div>
+              ${tenant.role ? `<div class="tenant-role">${esc(tenant.role)}</div>` : ''}
+              ${tenant.relocationReason ? `<div class="tenant-reason">${esc(tenant.relocationReason)}${has.availableFrom ? `, moving ${esc(formatDate(has.availableFrom))}` : ''}</div>` : ''}
+            </div>
+          </section>`;
+      case 'amenities':
+        return (has.amenities || []).length ? `
+          <section class="hinge-section">
+            <div class="hinge-section-title">Society amenities</div>
+            <div class="pill-row">${has.amenities.map(a => `<span class="info-pill">${esc(a)}</span>`).join('')}</div>
+          </section>` : '';
+      default:
+        return '';
+    }
+  }
+
   createCardElement(candidate, positionOffset) {
     const has = candidate.userHas;
     const match = candidate.matchResult;
-    const tenant = candidate.tenant;
     const candId = candidate.id;
+    const verified = !!Number(has.verified);
 
-    if (!this.activePhotoIndices[candId]) {
-      this.activePhotoIndices[candId] = 0;
-    }
-    const currentPhotoIdx = this.activePhotoIndices[candId];
+    const photoIdx = this.activePhotoIndices[candId] || 0;
     const photos = has.photos || [];
-    const activePhoto = photos[currentPhotoIdx] || photos[0];
+    const requirements = match.requirements || [];
+    const rentReq = requirements.find(r => r.key === 'rent');
+    const firstName = (candidate.tenant?.name || 'This swapper').split(' ')[0];
+    const locked = this.isLocked(candidate);
 
     const card = document.createElement('div');
-    card.className = `swap-card card-pos-${positionOffset}`;
+    card.className = `swap-card card-pos-${positionOffset}${locked ? ' is-locked' : ''}`;
     card.dataset.candidateId = candId;
 
-    // Requirements table rows HTML (Clean and highly legible)
-    const reqTableRows = (match.fulfilledTicks || []).map(tick => `
-      <div class="req-table-row">
-        <span>${tick.label}</span>
-        <span class="req-table-check">✓ Match</span>
-      </div>
-    `).join('');
-
-    // Carousel indicator bars
-    const indicatorsHtml = photos.map((_, idx) => `
-      <div class="carousel-indicator-bar ${idx === currentPhotoIdx ? 'active' : ''}"></div>
-    `).join('');
-
-    // Furniture list
-    const furnitureHtml = (has.furnitureAvailable || []).map(item => `
-      <span class="furniture-pill">🛋️ ${item}</span>
-    `).join('');
-
     card.innerHTML = `
-      <!-- Stamps -->
-      <div class="stamp stamp-like">SWAP LIKE</div>
+      <div class="stamp stamp-like">SWAP</div>
       <div class="stamp stamp-nope">PASS</div>
       <div class="stamp stamp-super">SUPER SWAP</div>
 
-      <!-- Hero Photo & Carousel -->
-      <div class="card-media">
-        <div class="carousel-indicators">${indicatorsHtml}</div>
-        
-        <div class="verified-stamp-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-          NoBroker Swap Verified
+      <div class="card-scroll">
+        <div class="card-media">
+          <div class="carousel-indicators">${photos.map((_, i) => `<div class="carousel-indicator-bar ${i === photoIdx ? 'active' : ''}"></div>`).join('')}</div>
+          <img src="${esc(photos[photoIdx] || photos[0] || '')}" alt="${esc(has.title)}" class="card-img" draggable="false" />
+          <div class="card-gradient-overlay"></div>
+          <div class="carousel-touch-left" data-action="prev-photo"></div>
+          <div class="carousel-touch-right" data-action="next-photo"></div>
+          ${locked ? `
+          <div class="card-lock-overlay">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <div class="card-lock-title">Premium home</div>
+            <div class="card-lock-text">Photos, rent and details unlock with Swap Plus.</div>
+            <button type="button" class="primary-pill-btn small" data-action="unlock">See plans</button>
+          </div>` : ''}
+          <button type="button" class="card-info-btn ${verified ? 'is-verified' : ''}" data-action="info"
+            aria-label="${verified ? 'NoBroker verified. Why this match' : 'Not yet verified. Why this match'}" aria-expanded="false">${INFO_ICON}</button>
         </div>
 
-        <img src="${activePhoto}" alt="${has.title}" class="card-img" id="img-${candId}" loading="lazy"/>
-        <div class="card-gradient-overlay"></div>
-
-        <!-- Touch left/right to browse photos without card drag -->
-        <div class="carousel-touch-left" data-action="prev-photo"></div>
-        <div class="carousel-touch-right" data-action="next-photo"></div>
-
-        <div class="card-media-bottom-info">
-          <div class="ml-bilateral-pill" data-action="why-match" title="Click for ML compatibility breakdown">
-            <div class="ml-pulse-dot"></div>
-            <span>${match.bilateralScore}% Bilateral Match</span>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div class="card-details">
+          <div class="card-price-header">
+            <div>
+              ${locked ? '<span class="card-rent">Premium</span><span class="card-rent-period"> rent hidden</span>' : `<span class="card-rent">₹${Number(has.rent).toLocaleString('en-IN')}</span>
+              <span class="card-rent-period">/month</span>`}
+            </div>
+            ${rentReq && !locked ? `<span class="rent-delta-badge ${rentReq.met ? 'favorable' : 'over'}">${rentReq.met ? 'Within budget' : 'Over budget'}</span>` : ''}
           </div>
-          <div class="photo-counter-pill">${currentPhotoIdx + 1}/${photos.length}</div>
+          <div class="card-title-row">
+            <div class="card-property-title">${esc(has.title)}</div>
+            <div class="card-location-sub">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              ${esc(has.locality)}, ${esc(has.city)}${match.distanceKm != null ? ` · ${match.distanceKm < 10 ? match.distanceKm.toFixed(1) : Math.round(match.distanceKm)} km from your pin` : ''}
+            </div>
+            <div class="card-facts">${[has.bhk, has.furnishing, has.sqft ? `${has.sqft} sq.ft` : null].filter(Boolean).map(esc).join(' · ')}</div>
+          </div>
+
+          ${requirements.length ? `
+          <section class="hinge-section">
+            <div class="hinge-section-title">Your requirements</div>
+            ${renderRequirementsList(requirements)}
+          </section>` : ''}
+
+          ${locked ? '' : normalizeSectionOrder(has.sectionOrder).map(key => this.sectionHtml(key, candidate)).join('')}
         </div>
       </div>
 
-      <!-- Overlaid Floating Like & Pass Buttons (Hinge Style) -->
-      ${positionOffset === 0 ? `
-        <div class="floating-card-actions">
-          <button class="floating-pass-btn" data-action="card-pass" title="Pass (Swipe Left)">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-          <button class="floating-like-btn" data-action="card-like" title="Swap Like (Swipe Right)">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          </button>
+      <div class="card-info-pop" role="dialog" aria-label="Match details" hidden>
+        <div class="info-pop-status ${verified ? 'is-verified' : ''}">
+          ${verified ? 'NoBroker verified: ID, property papers and video tour checked.' : 'Not verified by NoBroker yet. Ask for documents before you commit.'}
         </div>
-      ` : ''}
-
-      <!-- Scrollable Hinge-Style Detailed Body -->
-      <div class="card-details">
-        
-        <!-- Price & Locality Header -->
-        <div class="card-price-header">
-          <div>
-            <span class="card-rent">₹${has.rent.toLocaleString('en-IN')}</span>
-            <span class="card-rent-period"> /month</span>
-          </div>
-          <span class="rent-delta-badge favorable">Rent Parity Match</span>
-        </div>
-
-        <div class="card-title-row">
-          <div class="card-property-title">${has.title}</div>
-          <div class="card-location-sub">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            ${has.locality}, ${has.city} ⇄ Bangalore (Koramangala)
-          </div>
-        </div>
-
-        <!-- Hinge Section 1: The House Vibe & Rules -->
-        <div class="hinge-section">
-          <div class="hinge-section-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-            The House Vibe & Rules
-          </div>
-          <div style="font-size:13px; color:#334155; line-height:1.5;">
-            <strong>Landlord Stance:</strong> ${has.vibe.landlordVibe}
-          </div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <span class="furniture-pill" style="border-color:#e2e8f0; background:#f8fafc; color:#334155;">🐕 ${has.vibe.petFriendly ? 'Pet Friendly (Dogs OK)' : 'No Pets'}</span>
-            <span class="furniture-pill" style="border-color:#e2e8f0; background:#f8fafc; color:#334155;">🥗 ${has.vibe.foodPreference}</span>
-            <span class="furniture-pill" style="border-color:#e2e8f0; background:#f8fafc; color:#334155;">🚗 ${has.vibe.parking}</span>
-            <span class="furniture-pill" style="border-color:#e2e8f0; background:#f8fafc; color:#334155;">⚡ 100% DG Power Backup</span>
-          </div>
-        </div>
-
-        <!-- Hinge Section 2: Requirements Matched (Form List) -->
-        <div class="hinge-section">
-          <div class="hinge-section-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--nb-teal)" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            Your Requirements Matched (${match.fulfilledTicks.length})
-          </div>
-          <div class="req-table-list">
-            ${reqTableRows}
-          </div>
-        </div>
-
-        <!-- Hinge Section 3: Furniture Swap Opportunity -->
-        <div class="hinge-section">
-          <div class="hinge-section-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
-            Furniture Included for Swap
-          </div>
-          <div style="font-size:12px; color:#64748b;">
-            Swapping these heavy items eliminates ₹18,000+ in cross-city moving logistics:
-          </div>
-          <div class="furniture-pill-list">
-            ${furnitureHtml}
-          </div>
-        </div>
-
-        <!-- Hinge Section 4: The Current Tenant -->
-        <div class="tenant-bio-card">
-          <img src="${tenant.avatar}" alt="${tenant.name}" class="tenant-avatar" />
-          <div class="tenant-info">
-            <div class="tenant-name-row">
-              <span class="tenant-name">${tenant.name}</span>
-              <span class="tenant-relocation-badge">• Moving Nov 1st</span>
-            </div>
-            <div class="tenant-role">${tenant.role} (${tenant.company})</div>
-            <div style="font-size:12px; color:#475569; margin-top:4px; font-style:italic;">
-              "${tenant.relocationReason}"
-            </div>
-          </div>
-        </div>
-
-        <!-- Hinge Section 5: Society Amenities -->
-        <div class="hinge-section">
-          <div class="hinge-section-title">Society Perks & Security</div>
-          <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            ${(has.amenities || []).map(a => `<span class="furniture-pill" style="background:#f8fafc; border-color:#e2e8f0; color:#475569;">🏢 ${a}</span>`).join('')}
-          </div>
-        </div>
-
+        <p class="info-pop-why">${esc(match.whyMatch)}</p>
+        <div class="info-pop-label">What ${esc(firstName)} needs from your home</div>
+        ${renderRequirementsList(match.theirRequirements || [], `${esc(firstName)} has not listed requirements yet.`)}
       </div>
     `;
 
-    // Click handler for photo carousel, why-match, and floating actions
     card.addEventListener('click', (e) => {
-      const prevBtn = e.target.closest('[data-action="prev-photo"]');
-      const nextBtn = e.target.closest('[data-action="next-photo"]');
-      const whyBtn = e.target.closest('[data-action="why-match"]');
-      const likeBtn = e.target.closest('[data-action="card-like"]');
-      const passBtn = e.target.closest('[data-action="card-pass"]');
-
-      if (likeBtn) {
+      const action = e.target.closest('[data-action]')?.dataset.action;
+      if (action === 'unlock') {
         e.stopPropagation();
-        this.triggerLike();
-        return;
-      }
-
-      if (passBtn) {
+        this.onLocked(candidate);
+      } else if (action === 'info') {
         e.stopPropagation();
-        this.triggerPass();
-        return;
-      }
-
-      if (whyBtn) {
+        this.toggleInfo(card);
+      } else if (action === 'prev-photo' || action === 'next-photo') {
         e.stopPropagation();
-        this.onWhyMatch(candidate);
-        return;
-      }
-
-      if (prevBtn || nextBtn) {
-        e.stopPropagation();
-        const dir = nextBtn ? 1 : -1;
-        this.changePhoto(candId, dir, photos.length);
+        this.changePhoto(card, candidate, action === 'next-photo' ? 1 : -1);
       }
     });
+
+    // Hide the nav while reading down the card, bring it back when scrolling up
+    const scroller = card.querySelector('.card-scroll');
+    let lastTop = 0;
+    scroller.addEventListener('scroll', () => {
+      const top = scroller.scrollTop;
+      if (Math.abs(top - lastTop) < 6) return;
+      this.onScrollDirection(top > lastTop && top > 40 ? 'down' : 'up');
+      lastTop = top;
+    }, { passive: true });
 
     return card;
   }
 
-  changePhoto(candId, direction, totalPhotos) {
-    let cur = this.activePhotoIndices[candId] || 0;
-    cur = (cur + direction + totalPhotos) % totalPhotos;
-    this.activePhotoIndices[candId] = cur;
-
-    const candidate = this.cards.find(c => c.id === candId);
-    if (!candidate) return;
-
-    const imgEl = this.stackEl.querySelector(`#img-${candId}`);
-    if (imgEl && candidate.userHas.photos[cur]) {
-      imgEl.src = candidate.userHas.photos[cur];
+  toggleInfo(card) {
+    const pop = card.querySelector('.card-info-pop');
+    const btn = card.querySelector('.card-info-btn');
+    if (!pop.hidden) {
+      if (this.closeInfo) this.closeInfo();
+      return;
     }
+    pop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    const outside = (e) => {
+      if (!pop.contains(e.target) && !btn.contains(e.target)) close();
+    };
+    const close = () => {
+      pop.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('pointerdown', outside, true);
+      this.closeInfo = null;
+    };
+    // Any tap outside the box closes it
+    document.addEventListener('pointerdown', outside, true);
+    this.closeInfo = close;
+  }
 
-    // Update indicator bars
-    const cardEl = this.stackEl.querySelector(`[data-candidate-id="${candId}"]`);
-    if (cardEl) {
-      const bars = cardEl.querySelectorAll('.carousel-indicator-bar');
-      bars.forEach((bar, idx) => {
-        bar.classList.toggle('active', idx === cur);
-      });
-      const counter = cardEl.querySelector('.photo-counter-pill');
-      if (counter) counter.textContent = `${cur + 1}/${totalPhotos}`;
-    }
+  changePhoto(card, candidate, dir) {
+    const photos = candidate.userHas.photos || [];
+    if (photos.length < 2) return;
+    const cur = ((this.activePhotoIndices[candidate.id] || 0) + dir + photos.length) % photos.length;
+    this.activePhotoIndices[candidate.id] = cur;
+    card.querySelector('.card-img').src = photos[cur];
+    card.querySelectorAll('.carousel-indicator-bar').forEach((bar, i) => bar.classList.toggle('active', i === cur));
   }
 
   attachGestures(cardEl) {
     const stampLike = cardEl.querySelector('.stamp-like');
     const stampNope = cardEl.querySelector('.stamp-nope');
-    const stampSuper = cardEl.querySelector('.stamp-super');
-
-    const onPointerDown = (e) => {
-      // Don't drag if clicking buttons or scrollable details
-      if (e.target.closest('[data-action="prev-photo"]') || 
-          e.target.closest('[data-action="next-photo"]') ||
-          e.target.closest('[data-action="why-match"]') ||
-          e.target.closest('[data-action="card-like"]') ||
-          e.target.closest('[data-action="card-pass"]')) {
-        return;
-      }
-
-      // If user is scrolling the card details, don't hijack vertical scroll unless horizontal drag dominates
-      this.isDragging = true;
-      this.startX = e.clientX || e.touches?.[0]?.clientX;
-      this.startY = e.clientY || e.touches?.[0]?.clientY;
-      cardEl.style.transition = 'none';
-
-      window.addEventListener('pointermove', onPointerMove, { passive: false });
-      window.addEventListener('pointerup', onPointerUp);
-      window.addEventListener('pointercancel', onPointerUp);
-    };
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+    let dy = 0;
+    let captured = false;
 
     const onPointerMove = (e) => {
       if (!this.isDragging) return;
-      const clientX = e.clientX;
-      const clientY = e.clientY;
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
 
-      this.currentX = clientX - this.startX;
-      this.currentY = clientY - this.startY;
-
-      // Rotate with horizontal movement
-      const rotate = this.currentX * 0.07;
-      cardEl.style.transform = `translate3d(${this.currentX}px, ${this.currentY * 0.4}px, 0) rotate(${rotate}deg)`;
-
-      // Stamp Opacity
-      if (this.currentX > 0) {
-        const op = Math.min(1, Math.max(0, this.currentX / 110));
-        stampLike.style.opacity = op;
-        stampNope.style.opacity = 0;
-        stampSuper.style.opacity = 0;
-      } else {
-        const op = Math.min(1, Math.max(0, -this.currentX / 110));
-        stampNope.style.opacity = op;
-        stampLike.style.opacity = 0;
-        stampSuper.style.opacity = 0;
+      // Capture once the pointer really moves, so taps keep their normal click target
+      if (!captured && Math.hypot(dx, dy) > 8) {
+        captured = true;
+        try { cardEl.setPointerCapture(e.pointerId); } catch { /* unsupported */ }
       }
+      if (e.cancelable) e.preventDefault();
+
+      cardEl.style.transform = `translate3d(${dx}px, ${dy * 0.15}px, 0) rotate(${dx * 0.06}deg)`;
+      stampLike.style.opacity = dx > 0 ? Math.min(1, dx / 90) : 0;
+      stampNope.style.opacity = dx < 0 ? Math.min(1, -dx / 90) : 0;
     };
 
-    const onPointerUp = () => {
+    const onPointerUp = (e) => {
       if (!this.isDragging) return;
       this.isDragging = false;
-
+      try { cardEl.releasePointerCapture(e.pointerId); } catch { /* not captured */ }
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
+      cardEl.style.transition = 'transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease';
 
-      cardEl.style.transition = 'transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease';
-
-      // Evaluate swipe thresholds
-      if (this.currentX > 110) {
-        this.triggerLike();
-      } else if (this.currentX < -110) {
-        this.triggerPass();
-      } else {
-        cardEl.style.transform = 'translate3d(0, 0, 0) rotate(0deg)';
+      const cancelled = e.type === 'pointercancel';
+      const lockedCard = this.isLocked(this.cards[this.currentIndex]);
+      if (!cancelled && dx > 80 && lockedCard) {
+        // Liking a premium home needs a plan: spring back and show the plans
+        cardEl.style.transform = '';
+        stampLike.style.opacity = 0;
+        this.onLocked(this.cards[this.currentIndex]);
+      } else if (!cancelled && dx > 80) this.fly('right');
+      else if (!cancelled && dx < -80) this.fly('left');
+      else {
+        cardEl.style.transform = '';
         stampLike.style.opacity = 0;
         stampNope.style.opacity = 0;
-        stampSuper.style.opacity = 0;
       }
-
-      this.currentX = 0;
-      this.currentY = 0;
     };
 
-    cardEl.addEventListener('pointerdown', onPointerDown);
+    cardEl.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, select, a, .card-info-pop')) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      this.isDragging = true;
+      captured = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      dx = 0;
+      dy = 0;
+      cardEl.style.transition = 'none';
+      window.addEventListener('pointermove', onPointerMove, { passive: false });
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+    });
   }
 
-  triggerLike() {
+  fly(direction) {
     if (!this.activeCardEl || this.currentIndex >= this.cards.length) return;
     const candidate = this.cards[this.currentIndex];
-    this.history.push({ index: this.currentIndex, action: 'like' });
-
-    this.activeCardEl.classList.add('fly-right');
-    setTimeout(() => {
-      this.currentIndex++;
-      this.render();
-      this.onSwipeRight(candidate);
-    }, 280);
-  }
-
-  triggerPass() {
-    if (!this.activeCardEl || this.currentIndex >= this.cards.length) return;
-    const candidate = this.cards[this.currentIndex];
-    this.history.push({ index: this.currentIndex, action: 'pass' });
-
-    this.activeCardEl.classList.add('fly-left');
-    setTimeout(() => {
-      this.currentIndex++;
-      this.render();
-      this.onSwipeLeft(candidate);
-    }, 280);
-  }
-
-  triggerSuperSwap() {
-    if (!this.activeCardEl || this.currentIndex >= this.cards.length) return;
-    const candidate = this.cards[this.currentIndex];
-    this.history.push({ index: this.currentIndex, action: 'super' });
-
-    this.activeCardEl.classList.add('fly-up');
-    setTimeout(() => {
-      this.currentIndex++;
-      this.render();
-      this.onSwipeUp(candidate);
-    }, 280);
-  }
-
-  undo() {
-    if (this.history.length === 0 || this.currentIndex <= 0) return;
-    this.history.pop();
-    this.currentIndex--;
-    this.render();
-  }
-
-  renderEmptyState() {
-    this.stackEl.innerHTML = `
-      <div class="empty-deck-state">
-        <div class="empty-deck-icon">
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
-        <div class="empty-deck-title">You've Seen All Pune Matches</div>
-        <div class="empty-deck-desc">
-          You've reviewed all available bilateral swap properties in Pune matching your preferences. You can adjust your criteria or reload the deck.
-        </div>
-        <button class="empty-refresh-btn" id="deck-reload-btn">
-          Reload Pune Candidates 🔄
-        </button>
-      </div>
-    `;
-
-    const reloadBtn = this.stackEl.querySelector('#deck-reload-btn');
-    if (reloadBtn) {
-      reloadBtn.addEventListener('click', () => {
-        this.currentIndex = 0;
-        this.render();
-      });
+    if (direction !== 'left' && this.isLocked(candidate)) {
+      this.onLocked(candidate);
+      return;
     }
+    const action = { right: 'like', left: 'pass', up: 'super' }[direction];
+    this.history.push({ index: this.currentIndex, action, id: candidate.id });
+    if (direction === 'up') this.activeCardEl.querySelector('.stamp-super').style.opacity = 1;
+    this.activeCardEl.classList.add(`fly-${direction}`);
+    setTimeout(() => {
+      this.currentIndex++;
+      this.render();
+      if (direction === 'right') this.onSwipeRight(candidate);
+      else if (direction === 'left') this.onSwipeLeft(candidate);
+      else this.onSwipeUp(candidate);
+    }, 280);
+  }
+
+  triggerLike() { this.fly('right'); }
+  triggerPass() { this.fly('left'); }
+  triggerSuperSwap() { this.fly('up'); }
+
+  /**
+   * Brings back the last swiped card. Returns the undone history entry, or null.
+   */
+  undo() {
+    if (this.history.length === 0) return null;
+    const last = this.history.pop();
+    this.currentIndex = last.index;
+    this.render();
+    return last;
   }
 }
