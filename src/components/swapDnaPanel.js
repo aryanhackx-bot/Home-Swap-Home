@@ -1,5 +1,7 @@
 // Editable "Swap DNA" Requirements Interface (UserWants & Criteria Management)
 
+import { extractWants } from '../engine/geoClient.js';
+import { mergeExtracted } from '../engine/wantsMerge.js';
 import { NaturalLanguageProcessor } from '../engine/naturalLanguageProcessor.js';
 
 export class SwapDnaPanel {
@@ -35,7 +37,7 @@ export class SwapDnaPanel {
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--nb-red)" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             My Swap DNA & Criteria
           </div>
-          <button class="chat-close-btn" id="dna-close-btn">✕</button>
+          <button class="chat-close-btn" id="dna-close-btn"></button>
         </div>
 
         <!-- Body -->
@@ -62,19 +64,22 @@ export class SwapDnaPanel {
           <div class="dna-criteria-group">
             <div class="dna-group-title">Active Swap Requirements</div>
             <div class="dna-chip-list" id="dna-active-chips">
-              <span class="dna-chip active">📍 Target City: ${wants.targetCity}</span>
-              ${(wants.preferredLocalities || []).map(loc => `
-                <span class="dna-chip active">🏢 ${loc}</span>
-              `).join('')}
-              <span class="dna-chip active">🏠 ${wants.bhk}</span>
-              <span class="dna-chip active">💰 Max Rent: ₹${wants.maxRent.toLocaleString('en-IN')}</span>
-              <span class="dna-chip active">🐕 Pet Friendly: ${wants.petFriendly ? 'Required' : 'Flexible'}</span>
-              <span class="dna-chip active">🥗 Food: ${wants.foodPreference}</span>
-              <span class="dna-chip active">🚗 Parking: ${wants.parkingNeeded}</span>
-              <span class="dna-chip active">🛋️ Swap Furniture: ${wants.willingToSwapFurniture ? 'Yes' : 'No'}</span>
+              ${[
+                wants.pinLabel ? `Near ${wants.pinLabel}${wants.radiusKm ? ` (${wants.radiusKm} km)` : ''}` : (wants.targetCity ? `City: ${wants.targetCity}` : ''),
+                ...(wants.preferredLocalities || []),
+                wants.bhk,
+                wants.maxRent ? `Max rent: ₹${Number(wants.maxRent).toLocaleString('en-IN')}` : '',
+                wants.petFriendly ? 'Pets allowed' : '',
+                wants.foodPreference ? `Food: ${wants.foodPreference}` : '',
+                wants.parkingNeeded ? 'Car parking' : '',
+                wants.furnishing || '',
+                wants.noiseLevel ? 'Quiet for WFH' : '',
+                wants.willingToSwapFurniture ? 'Swap furniture' : '',
+                ...(wants.standardRequirements || []).map(r => `${r.category}: ${r.value}`)
+              ].filter(Boolean).map(t => `<span class="dna-chip active">${t}</span>`).join('')}
               ${(wants.customCriteria || []).map((crit, idx) => `
                 <span class="dna-chip active">
-                  ✨ ${crit}
+                  ${crit}
                   <span class="dna-chip-remove" data-crit-idx="${idx}">×</span>
                 </span>
               `).join('')}
@@ -113,7 +118,7 @@ export class SwapDnaPanel {
         <!-- Footer -->
         <div style="padding:14px 20px; border-top:1px solid var(--nb-border-light); display:flex; justify-content:flex-end;">
           <button class="match-chat-btn" id="dna-apply-btn" style="width:100%;">
-            Apply Changes & Re-Rank Deck 🔄
+            Apply Changes & Re-Rank Deck 
           </button>
         </div>
       </div>
@@ -150,13 +155,18 @@ export class SwapDnaPanel {
       });
     });
 
-    const handleAddNl = () => {
+    // Gemini turns plain English into structured requirements, e.g. "should have an EV charger" => Parking: EV Charger
+    const handleAddNl = async () => {
       const text = nlInput.value.trim();
       if (!text) return;
-      const res = this.nlProcessor.processExtraCriteria(text);
-      if (res) {
-        this.db.currentUser.userWants = { ...res.updatedPayload };
-        this.render(); // Re-render to show updated active chips
+      nlInput.value = '';
+      nlInput.placeholder = 'Understanding...';
+      try {
+        const extracted = await extractWants(text, 'extra requirements');
+        this.db.currentUser.userWants = mergeExtracted(this.db.currentUser.userWants, extracted, text);
+        this.render();
+      } catch (e) {
+        nlInput.placeholder = e.message;
       }
     };
 

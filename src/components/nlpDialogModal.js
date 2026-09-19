@@ -1,6 +1,8 @@
 // Frosted Glassy NLP Dialog with Signature Subtle Red Glow
 
 import { NaturalLanguageProcessor } from '../engine/naturalLanguageProcessor.js';
+import { NlpStandardizer } from '../engine/nlpStandardizer.js';
+import { getApiBase } from '../config/apiBase.js';
 
 export class NlpDialogModal {
   constructor(database, onCriteriaAdded) {
@@ -29,12 +31,12 @@ export class NlpDialogModal {
       <div class="nlp-glass-dialog dialog-red-glow">
         <div class="nlp-dialog-header">
           <div style="display:flex; align-items:center; gap:8px;">
-            <div class="nlp-sparkle-badge">✨</div>
+            <div class="nlp-sparkle-badge"></div>
             <div style="font-family:var(--font-heading); font-size:16px; font-weight:700; color:#1e293b;">
               Add Requirement in Plain English
             </div>
           </div>
-          <button class="chat-close-btn" id="nlp-dialog-close">✕</button>
+          <button class="chat-close-btn" id="nlp-dialog-close"></button>
         </div>
 
         <div style="font-size:13px; color:#64748b; line-height:1.45; margin-bottom:14px;">
@@ -47,7 +49,7 @@ export class NlpDialogModal {
             type="text" 
             class="nl-input-field" 
             id="nlp-modal-input" 
-            placeholder="e.g. Must have high floor with sunset balcony view & EV charger..."
+            placeholder="e.g. I want EV charger in the parking, or sunny balcony..."
             autofocus
           />
           <button class="nl-send-btn" id="nlp-modal-send" title="Add Requirement">
@@ -59,14 +61,17 @@ export class NlpDialogModal {
         <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px;">
           <span style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">Quick Inspirations</span>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <span class="quick-prompt-chip" data-text="I want EV charger in the parking">
+               EV Charger in Parking
+            </span>
             <span class="quick-prompt-chip" data-text="Balcony with natural morning sunlight & plants">
-              🌱 Sunny Balcony for Plants
+               Sunny Balcony for Plants
             </span>
-            <span class="quick-prompt-chip" data-text="EV two-wheeler charging station in parking">
-              ⚡ EV Charging Station
+            <span class="quick-prompt-chip" data-text="High-speed fiber internet and quiet WFH room">
+               WFH Silent Room & Fiber
             </span>
-            <span class="quick-prompt-chip" data-text="High floor with tree-top or hill view">
-              🏙️ High Floor Tree View
+            <span class="quick-prompt-chip" data-text="Strictly pure veg society only">
+               Pure Veg Society
             </span>
           </div>
         </div>
@@ -74,7 +79,7 @@ export class NlpDialogModal {
         <div style="display:flex; gap:10px; justify-content:flex-end;">
           <button class="match-dismiss-btn" id="nlp-dialog-cancel" style="padding:9px 16px; font-size:13px;">Cancel</button>
           <button class="match-chat-btn" id="nlp-dialog-submit" style="padding:9px 20px; font-size:13px;">
-            Add to Form & Update ML ✨
+            Add to Form & Update ML 
           </button>
         </div>
       </div>
@@ -99,13 +104,63 @@ export class NlpDialogModal {
       const text = inputEl.value.trim();
       if (!text) return;
 
-      const res = this.nlProcessor.processExtraCriteria(text);
-      if (res) {
-        this.db.currentUser.userWants = { ...res.updatedPayload };
-        this.hide();
-        if (this.onCriteriaAdded) {
-          this.onCriteriaAdded(res.addedCriteria, res.updatedPayload);
+      // 1. Standardize with NlpStandardizer
+      const standardizedItems = NlpStandardizer.standardize(text);
+
+      const wants = this.db.currentUser.userWants;
+      if (!wants.standardRequirements) {
+        wants.standardRequirements = [];
+      }
+      if (!wants.customCriteria) {
+        wants.customCriteria = [];
+      }
+
+      // Merge into standardRequirements avoiding duplicate category
+      standardizedItems.forEach(item => {
+        const existingIdx = wants.standardRequirements.findIndex(s => s.category === item.category);
+        if (existingIdx >= 0) {
+          wants.standardRequirements[existingIdx] = item;
+        } else {
+          wants.standardRequirements.push(item);
         }
+
+        // Also update core fields if relevant
+        if (item.category === 'Parking') wants.parkingNeeded = item.value;
+        if (item.category === 'Pet Policy') wants.petFriendly = item.value.includes('Allowed');
+        if (item.category === 'Food Preference') wants.foodPreference = item.value;
+      });
+
+      // Add to custom criteria notes
+      wants.customCriteria.push(text);
+
+      // 2. Stream logs to Live Console
+      if (window.liveConsole) {
+        window.liveConsole.log('NLP', 'NLPStandardizer', `Parsed: "${text}"`, {
+          standardized: standardizedItems.map(i => i.canonical)
+        });
+        window.liveConsole.log('DB', 'Preferences', 'Updated UserWants in local DB & SQLite', {
+          standardCount: wants.standardRequirements.length,
+          lastAdded: standardizedItems[0]?.canonical
+        });
+        window.liveConsole.log('ML', 'BilateralRanker', 'Triggered candidate re-ranking', {
+          candidatePool: 3,
+          trigger: 'NLP_CRITERIA_ADDED'
+        });
+      }
+
+      // 3. Post to backend SQLite API if running
+      fetch(`${getApiBase()}/api/nlp/standardize`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: this.db.currentUser.id, text })
+      }).catch(() => {
+        // Fallback silently to local state
+      });
+
+      this.hide();
+
+      if (this.onCriteriaAdded) {
+        this.onCriteriaAdded(text, wants);
       }
     };
 

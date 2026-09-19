@@ -6,10 +6,17 @@
   <title>NoBroker Swap | Tinder for House Relocation in India</title>
   <meta name="description" content="Swap your rental house across Indian cities with zero brokerage, 0 vacant days for landlords, and an ML bilateral matching engine." />
   <link rel="icon" type="image/png" href="https://assets.nobroker.in/static/img/favicon.png" />
+  <script>
+    // Real phone (APK WebView or a phone browser): drop the demo frame and fill the screen
+    if (window.NoBrokerNative || window.matchMedia('(max-width: 500px)').matches) {
+      document.documentElement.classList.add('native-device');
+    }
+  </script>
   <link rel="stylesheet" href="./src/styles/theme.css" />
   <link rel="stylesheet" href="./src/styles/cards.css" />
   <link rel="stylesheet" href="./src/styles/onboarding.css" />
   <link rel="stylesheet" href="./src/styles/modals.css" />
+  <link rel="stylesheet" href="./src/styles/admin.css" />
 </head>
 <body>
 
@@ -24,10 +31,16 @@
       Desktop Dashboard
     </button>
     <button class="reset-onboarding-btn" id="btn-restart-onboarding" title="Launch the Natural Language Onboarding Wizard">
-      ✨ Launch Onboarding Demo
+       Launch Onboarding Demo
     </button>
     <button class="reset-onboarding-btn" id="btn-open-dna" title="Edit your extracted requirements">
-      🧬 Swap DNA
+       Swap DNA
+    </button>
+    <button class="reset-onboarding-btn" id="btn-open-tutorial" title="Show Pencil-Sketched UI Navigation Tutorial">
+      How To Use Tutorial
+    </button>
+    <button class="mode-btn" id="btn-open-admin" title="Open Minimalist Admin Dashboard & ML Ops">
+       Admin Dashboard
     </button>
   </div>
 
@@ -112,32 +125,26 @@
       </div>
 
       <!-- Bottom Navigation Bar -->
-      <nav class="bottom-nav">
+      <nav class="bottom-nav" id="bottom-nav">
         <button class="nav-item active" data-tab="explore">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           <span>Explore</span>
         </button>
 
         <button class="nav-item" data-tab="chats">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span>Matches</span>
-          <span class="nav-badge">1</span>
+          <span class="nav-badge" id="matches-badge" hidden></span>
+        </button>
+
+        <button class="nav-item" data-tab="vacation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+          <span>Vacation</span>
         </button>
 
         <button class="nav-item" data-tab="my-profile">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span>My Profile</span>
-        </button>
-
-        <button class="nav-item" data-tab="services">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Services</span>
-        </button>
-      </nav>
-
-        <button class="nav-item" data-tab="services">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Services</span>
         </button>
       </nav>
 
