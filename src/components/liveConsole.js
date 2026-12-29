@@ -1,6 +1,6 @@
 // Floating Minimizable Live Console Window
 // Captures and streams raw UI interactions, DB mutations, NLP processing, and ML model outputs
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 export class LiveConsole {
   constructor() {
@@ -28,7 +28,9 @@ export class LiveConsole {
   async startBackendPoller() {
     const fetchEvents = async () => {
       try {
-        const res = await fetch(`${getApiBase()}/api/events?limit=25`);
+        const res = await apiFetch('/api/events?limit=25');
+        // The event log is admin-only: stop asking when this user is not an admin
+        if (res.status === 401 || res.status === 503) clearInterval(timer);
         if (res.ok) {
           const data = await res.json();
           if (data.success && Array.isArray(data.events)) {
@@ -70,7 +72,7 @@ export class LiveConsole {
     };
 
     fetchEvents();
-    setInterval(fetchEvents, 2500);
+    const timer = setInterval(fetchEvents, 2500);
   }
 
   log(type, source, message, payload = null) {

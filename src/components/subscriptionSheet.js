@@ -3,7 +3,7 @@
 //  - Vacation Swap (short stays, India and abroad) is a fully premium feature.
 // Prices are prototype placeholders and checkout is simulated.
 
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 export const PREMIUM_RENT = 45000;
 
@@ -141,7 +141,7 @@ export class SubscriptionSheet {
     try {
       const user = this.db.currentUser;
       if (user?.id) {
-        const res = await fetch(`${getApiBase()}/api/users/${encodeURIComponent(user.id)}`, {
+        const res = await apiFetch(`/api/users/${encodeURIComponent(user.id)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ plan: this.selected })

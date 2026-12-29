@@ -1,12 +1,12 @@
 // Share my swap listing: creates the public link, hands it to the phone's share sheet
 // (Android bridge or Web Share API), and shows how many people viewed and joined through it.
 
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export async function createShareLink(userId) {
-  const res = await fetch(`${getApiBase()}/api/share`, {
+  const res = await apiFetch('/api/share', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userId })
@@ -136,13 +136,13 @@ export function clearIncomingShare() {
 }
 
 export async function fetchSharedListing(code) {
-  const res = await fetch(`${getApiBase()}/api/share/${encodeURIComponent(code)}`);
+  const res = await apiFetch(`/api/share/${encodeURIComponent(code)}`);
   const data = await res.json();
   return data.success ? data.listing : null;
 }
 
 export function recordShareJoin(code, userId) {
-  return fetch(`${getApiBase()}/api/share/${encodeURIComponent(code)}/join`, {
+  return apiFetch(`/api/share/${encodeURIComponent(code)}/join`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ userId })

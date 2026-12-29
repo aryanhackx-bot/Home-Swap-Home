@@ -2,12 +2,13 @@
 // 1 Account & role · 2 City · 3 Your home · 4 Photos · 5 Video tour · 6 What you want (chat + map)
 
 import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 import { TIER1_CITIES, OTHER_CITIES } from './cityCatalog.js';
 import { photoLimits, MAX_VIDEO_MB, DEFAULT_SECTION_ORDER } from '../engine/listingRules.js';
 import { WantsConversation } from '../engine/wantsConversation.js';
 import { searchPlaces, reversePlace, currentPosition, extractWants } from '../engine/geoClient.js';
 import { COUNTRY_CODES } from './countryCodes.js';
-import { saveSession } from '../config/session.js';
+import { saveSession, saveToken } from '../config/session.js';
 
 const STEPS = ['account', 'city', 'home', 'photos', 'video', 'wants'];
 
@@ -483,14 +484,14 @@ export class OnboardingModal {
       for (const p of u.userHas.photos) {
         if (!p.url.startsWith('blob:')) continue;
         const blob = await (await fetch(p.url)).blob();
-        const res = await fetch(`${getApiBase()}/api/uploads`, { method: 'POST', headers: { 'Content-Type': blob.type || 'image/jpeg' }, body: blob });
+        const res = await apiFetch('/api/uploads', { method: 'POST', headers: { 'Content-Type': blob.type || 'image/jpeg' }, body: blob });
         const data = await res.json();
         if (!res.ok || !data.success) throw new Error('A photo could not be uploaded. Check your connection and try again.');
         URL.revokeObjectURL(p.url);
         p.url = `${getApiBase()}${data.url}`;
         p.path = data.url;
       }
-      const res = await fetch(`${getApiBase()}/api/users/signup`, {
+      const res = await apiFetch('/api/users/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -509,7 +510,7 @@ export class OnboardingModal {
         u.userHas.lng = data.profile.userHas.lng;
       }
       u.listingStatus = 'active';
-      saveSession(u.id);
+      saveSession(u.id, data.token);
     } catch (e) {
       this.saving = false;
       btn.disabled = false;
@@ -552,7 +553,7 @@ export class OnboardingModal {
     show('checking', 'Checking email...');
     this.emailTimer = setTimeout(async () => {
       try {
-        const res = await fetch(`${getApiBase()}/api/verify/email`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+        const res = await apiFetch('/api/verify/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
         const data = await res.json();
         if (this.user.email !== email) return;
         show(data.valid ? 'valid' : 'invalid', data.valid ? 'Email verified' : data.reason);
@@ -612,18 +613,19 @@ export class OnboardingModal {
     btn.disabled = true;
     btn.querySelector('span').textContent = 'Loading demo account...';
     try {
-      const res = await fetch(`${getApiBase()}/api/auth/demo-sso`, {
+      const res = await apiFetch('/api/auth/demo-sso', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ssoSource: 'demo_account' })
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      saveToken(data.token);
       const v = data.verifiedUser;
       const u = this.user;
       u.id = v.id;
       u.name = v.name;
-      u.phone = v.phone;
+      u.phone = v.phone.replace(/^\+91\s*/, ''); // the country code has its own field
       u.email = v.email;
       u.avatar = v.avatar;
       u.swapRole = u.swapRole || 'tenant';
@@ -689,7 +691,7 @@ export class OnboardingModal {
     label.textContent = 'Writing...';
     this.setError('');
     try {
-      const res = await fetch(`${getApiBase()}/api/ai/describe`, {
+      const res = await apiFetch('/api/ai/describe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: h.title, city: h.city, locality: h.locality, bhk: h.bhk, rent: h.rent, furnishing: h.furnishing, notes: h.description })

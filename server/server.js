@@ -255,7 +255,9 @@ app.get('/', requireAdmin, (req, res) => {
 // Direct APK Download Endpoint
 app.get('/home-swap-home.apk', (req, res) => {
   const apkPath = path.resolve('home-swap-home.apk');
-  res.download(apkPath, 'home-swap-home.apk');
+  res.download(apkPath, 'home-swap-home.apk', (err) => {
+    if (err && !res.headersSent) res.status(404).type('text').send('The Android app has not been built yet. Run android/build.sh in the project folder.');
+  });
 });
 
 // 1. Health Check

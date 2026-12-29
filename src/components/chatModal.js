@@ -4,7 +4,7 @@
 // - The AI can be summoned with slash commands (/ai, /summary, /draft, /intent) or the AI panel.
 // - Tapping the partner opens the swap status: still deciding, moving (OTP exchange), swapped.
 
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -51,7 +51,7 @@ export class ChatModal {
   }
 
   api(path, opts = {}) {
-    return fetch(`${getApiBase()}/api/matches/${encodeURIComponent(this.match.id)}${path}`, {
+    return apiFetch(`/api/matches/${encodeURIComponent(this.match.id)}${path}`, {
       ...opts,
       headers: { 'Content-Type': 'application/json' }
     }).then(async r => {

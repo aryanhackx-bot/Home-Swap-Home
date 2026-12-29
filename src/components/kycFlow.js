@@ -1,7 +1,7 @@
 // Profile verification after onboarding: Aadhaar eKYC (OTP) + current property document.
 // Prototype: the OTP and document checks are simulated; completing them marks the profile verified.
 
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 const MAX_DOC_MB = 10;
 const DOC_TYPES = ['Rent agreement', 'Property tax receipt', 'Electricity bill', 'Sale deed'];
@@ -146,13 +146,13 @@ export class KycFlow {
         user.kyc = { aadhaarLast4: this.aadhaar.slice(-4), documentType: this.docType, documentName: this.doc.name, verifiedAt: new Date().toISOString() };
         if (user.userHas) user.userHas.verified = 1;
         if (user.id) {
-          fetch(`${getApiBase()}/api/users/${encodeURIComponent(user.id)}`, {
+          apiFetch(`/api/users/${encodeURIComponent(user.id)}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ kyc: user.kyc })
           }).catch(() => {});
         }
-        fetch(`${getApiBase()}/api/events/log`, {
+        apiFetch('/api/events/log', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ eventType: 'ui_interaction', source: 'KYC', payload: { action: 'PROFILE_VERIFIED', documentType: this.docType } })

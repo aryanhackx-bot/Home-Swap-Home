@@ -2,7 +2,7 @@
 
 import { NaturalLanguageProcessor } from '../engine/naturalLanguageProcessor.js';
 import { NlpStandardizer } from '../engine/nlpStandardizer.js';
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 export class NlpDialogModal {
   constructor(database, onCriteriaAdded) {
@@ -149,7 +149,7 @@ export class NlpDialogModal {
       }
 
       // 3. Post to backend SQLite API if running
-      fetch(`${getApiBase()}/api/nlp/standardize`, {
+      apiFetch('/api/nlp/standardize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: this.db.currentUser.id, text })

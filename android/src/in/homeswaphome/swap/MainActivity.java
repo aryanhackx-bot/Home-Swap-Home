@@ -9,6 +9,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Vibrator;
+import android.util.Base64;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -33,6 +34,14 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Locale;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String TAG = "HomeSwapHomeNative";
@@ -77,6 +86,29 @@ public class MainActivity extends Activity {
             return getBackendUrl();
         }
 
+        // App signature the backend requires on every /api request (format: server/security.js).
+        // Returns JSON {ts, nonce, sig}, or "" when the app was built without a key.
+        @JavascriptInterface
+        public String signRequest(String method, String pathAndQuery, String bodyBase64) {
+            if (AppSigning.KEY.isEmpty()) return "";
+            try {
+                byte[] body = Base64.decode(bodyBase64, Base64.DEFAULT);
+                byte[] random = new byte[16];
+                new SecureRandom().nextBytes(random);
+                String ts = String.valueOf(System.currentTimeMillis());
+                String nonce = hex(random);
+                String bodyHash = hex(MessageDigest.getInstance("SHA-256").digest(body));
+                String message = method.toUpperCase(Locale.ROOT) + "\n" + pathAndQuery + "\n" + ts + "\n" + nonce + "\n" + bodyHash;
+                Mac mac = Mac.getInstance("HmacSHA256");
+                mac.init(new SecretKeySpec(AppSigning.KEY.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+                String sig = hex(mac.doFinal(message.getBytes(StandardCharsets.UTF_8)));
+                return new JSONObject().put("ts", ts).put("nonce", nonce).put("sig", sig).toString();
+            } catch (Exception e) {
+                Log.e(TAG, "Could not sign request: " + e.getMessage());
+                return "";
+            }
+        }
+
         @JavascriptInterface
         public void setBackendUrl(String url) {
             saveBackendUrl(url);
@@ -112,6 +144,12 @@ public class MainActivity extends Activity {
             mPendingShare = null;
             return code;
         }
+    }
+
+    private static String hex(byte[] bytes) {
+        StringBuilder out = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) out.append(String.format("%02x", b));
+        return out.toString();
     }
 
     private static final int REQUEST_FILE_CHOOSER = 1001;
@@ -370,7 +408,8 @@ public class MainActivity extends Activity {
         mWebView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url.startsWith("file:///android_asset/") || url.startsWith(getBackendUrl()) || url.contains("localhost") || url.contains("10.0.2.2")) {
+                // Only the bundled app may run in this WebView: its pages can ask for signed requests
+                if (url.startsWith("file:///android_asset/")) {
                     return false;
                 }
                 try {

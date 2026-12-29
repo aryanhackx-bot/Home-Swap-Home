@@ -27,6 +27,9 @@ const PERSONAL_DETAIL_PATTERNS = [
   { kind: 'home address', re: /\b(flat|house|door)\s*(no\.?|number|#)\s*\w+/i }
 ];
 
+// Photo links are signed and expire; store only the path so each response can sign a fresh one
+const photoPath = (u) => (u && u.startsWith('/uploads/') ? u.split('?')[0] : u);
+
 const hhmm = () => new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
 
 export function registerLiveRoutes(app, db, { geocode = async () => null } = {}) {
@@ -240,7 +243,7 @@ ${msgs.slice(-30).map(m => `${m.sender_id === s.user_a_id ? 'A' : 'B'}: ${m.text
            VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL, ?, 'free', 1)`, userId, user.name, email, user.phone || '', user.jobTitle || '', user.avatar || null, has.city, user.swapRole || 'tenant');
     }
 
-    const photos = (has.photos || []).map(p => (typeof p === 'string' ? p : p.url)).filter(u => u && !u.startsWith('blob:'));
+    const photos = (has.photos || []).map(p => photoPath(typeof p === 'string' ? p : p.url)).filter(u => u && !u.startsWith('blob:'));
     const prop = one('SELECT id FROM properties WHERE user_id = ? ORDER BY created_at DESC LIMIT 1', userId);
     const propId = prop ? prop.id : `prop-live-${Date.now()}`;
     const vals = [has.title || `${has.bhk} in ${has.locality}`, has.city, has.locality || '', has.rent, has.deposit || has.rent * 2, has.bhk || '2 BHK', has.sqft || 0,
@@ -284,7 +287,7 @@ ${msgs.slice(-30).map(m => `${m.sender_id === s.user_a_id ? 'A' : 'B'}: ${m.text
       run('UPDATE properties SET verified = 1 WHERE user_id = ?', id);
     }
     if (sectionOrder) run('UPDATE properties SET section_order_json = ? WHERE user_id = ?', JSON.stringify(sectionOrder), id);
-    if (photos) run('UPDATE properties SET photos_json = ? WHERE user_id = ?', JSON.stringify(photos.map(p => (typeof p === 'string' ? p : p.url)).filter(u => !u.startsWith('blob:'))), id);
+    if (photos) run('UPDATE properties SET photos_json = ? WHERE user_id = ?', JSON.stringify(photos.map(p => photoPath(typeof p === 'string' ? p : p.url)).filter(u => u && !u.startsWith('blob:'))), id);
     if (wants) run('UPDATE preferences SET wants_json = ?, target_city = ?, max_rent = ? WHERE user_id = ?', JSON.stringify(wants), wants.targetCity || '', wants.maxRent || 0, id);
     res.json({ success: true, profile: userProfile(id) });
   });

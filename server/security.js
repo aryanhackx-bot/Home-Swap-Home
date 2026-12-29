@@ -2,7 +2,7 @@
 //
 // 1. App signature: every /api request must be signed by the Home-Swap-Home app.
 //    sig = HMAC-SHA256(APP_SIGNING_KEY, METHOD \n PATH?QUERY \n TIMESTAMP \n NONCE \n SHA256(BODY))
-//    The key lives in the APK's Java layer (not the web bundle). Requests older than 5 minutes
+//    The key lives in the APK's Java layer and the Vite dev server, never in the web bundle. Requests older than 5 minutes
 //    or reusing a nonce are rejected (no replay).
 // 2. User session: user-scoped endpoints need a Bearer token issued at sign-up. The user id is
 //    taken from the token and overrides any userId in the body or query, so nobody can act as

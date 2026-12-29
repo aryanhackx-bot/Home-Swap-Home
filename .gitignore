@@ -3,3 +3,9 @@ node_modules/
 server/uploads/
 target/
 .DS_Store
+
+# Android build output: contains the signing key
+*.apk
+android/bin/
+android/gen/
+android/obj/

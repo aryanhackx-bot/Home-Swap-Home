@@ -1,16 +1,16 @@
 // Client for the backend geocoding proxy and the device location
 
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 export async function searchPlaces(query) {
-  const res = await fetch(`${getApiBase()}/api/geo/search?q=${encodeURIComponent(query)}`);
+  const res = await apiFetch(`/api/geo/search?q=${encodeURIComponent(query)}`);
   const data = await res.json();
   if (!res.ok || !data.success) throw new Error(data.error || 'Location search failed');
   return data.places;
 }
 
 export async function reversePlace(lat, lng) {
-  const res = await fetch(`${getApiBase()}/api/geo/reverse?lat=${lat}&lng=${lng}`);
+  const res = await apiFetch(`/api/geo/reverse?lat=${lat}&lng=${lng}`);
   const data = await res.json();
   if (!res.ok || !data.success) throw new Error(data.error || 'Location lookup failed');
   return data.place;
@@ -52,7 +52,7 @@ export function currentPosition() {
  * Structured requirements from free text via Gemini on the backend (rule-based fallback there)
  */
 export async function extractWants(text, pending = '') {
-  const res = await fetch(`${getApiBase()}/api/ai/extract-wants`, {
+  const res = await apiFetch('/api/ai/extract-wants', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ text, pending, today: new Date().toISOString().slice(0, 10) })

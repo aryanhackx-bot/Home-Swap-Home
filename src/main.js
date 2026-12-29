@@ -1,5 +1,6 @@
 // Home-Swap-Home Main Application Coordinator
 import { getApiBase } from './config/apiBase.js';
+import { apiFetch } from './config/apiClient.js';
 import { installKeyboardAvoidance } from './config/keyboard.js';
 
 import { BilateralMatchEngine } from './engine/bilateralMatchEngine.js';
@@ -279,7 +280,7 @@ class HomeSwapHomeApp {
     }
     let result = {};
     try {
-      const res = await fetch(`${getApiBase()}/api/swaps/swipe`, {
+      const res = await apiFetch('/api/swaps/swipe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: this.db.currentUser.id, candidateId: candidate.id, action, bilateralScore: score })
@@ -301,7 +302,7 @@ class HomeSwapHomeApp {
     const last = this.deck.undo();
     if (!last) return;
     this.swipedIds.delete(last.id);
-    fetch(`${getApiBase()}/api/swaps/undo`, {
+    apiFetch('/api/swaps/undo', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: this.db.currentUser.id, candidateId: last.id })
@@ -391,7 +392,7 @@ class HomeSwapHomeApp {
   }
 
   logEvent(eventType, source, payload) {
-    fetch(`${getApiBase()}/api/events/log`, {
+    apiFetch('/api/events/log', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ eventType, source, payload })
@@ -440,7 +441,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   let initialProperties = [];
   try {
-    const res = await fetch(`${getApiBase()}/api/properties`);
+    const res = await apiFetch('/api/properties');
     if (res.ok) {
       const data = await res.json();
       initialProperties = (data.properties || []).map(toSwapCandidate);
@@ -465,7 +466,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const savedId = loadSession();
   if (savedId) {
     try {
-      const res = await fetch(`${getApiBase()}/api/users/${encodeURIComponent(savedId)}`);
+      const res = await apiFetch(`/api/users/${encodeURIComponent(savedId)}`);
       if (res.ok) {
         const { profile } = await res.json();
         if (profile.userHas) {

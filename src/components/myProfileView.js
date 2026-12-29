@@ -5,6 +5,7 @@ import { SwapDnaPanel } from './swapDnaPanel.js';
 import { CardDeck, swapRoleLabel } from './cardDeck.js';
 import { photoLimits, CARD_SECTIONS, normalizeSectionOrder, formatDate } from '../engine/listingRules.js';
 import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 import { planName } from './subscriptionSheet.js';
 import { ShareListingSheet } from './shareListing.js';
 
@@ -45,7 +46,7 @@ export class MyProfileView {
         return;
       }
       try {
-        const res = await fetch(`${getApiBase()}/api/users/${encodeURIComponent(userId)}/otps`);
+        const res = await apiFetch(`/api/users/${encodeURIComponent(userId)}/otps`);
         const data = await res.json();
         this.otps = data.otps || [];
       } catch {
@@ -79,7 +80,7 @@ export class MyProfileView {
   saveToServer(patch) {
     const id = this.db.currentUser.id;
     if (!id) return;
-    fetch(`${getApiBase()}/api/users/${encodeURIComponent(id)}`, {
+    apiFetch(`/api/users/${encodeURIComponent(id)}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(patch)
@@ -252,7 +253,7 @@ export class MyProfileView {
       const room = lim.max - has.photos.length;
       this.error = files.length > room ? `Only ${lim.max} photos are allowed for a ${has.bhk}.` : '';
       Promise.all(files.slice(0, room).map(async f => {
-        const res = await fetch(`${getApiBase()}/api/uploads`, { method: 'POST', headers: { 'Content-Type': f.type }, body: f });
+        const res = await apiFetch('/api/uploads', { method: 'POST', headers: { 'Content-Type': f.type }, body: f });
         const data = await res.json();
         if (!data.success) throw new Error('upload failed');
         has.photos.push({ url: `${getApiBase()}${data.url}`, path: data.url, source: 'upload' });

@@ -4,14 +4,14 @@ Home-Swap-Home helps people who are relocating swap rented homes with someone mo
 
 Built for a NoBroker contest. This project is not affiliated with or endorsed by NoBroker.
 
-> **Status:** hackathon prototype. Identity checks, video checks and payments are simulated, and the web and Android clients need one missing piece before they can talk to the server. See [Known limitations](#known-limitations).
+> **Status:** hackathon prototype. Identity checks, video checks and payments are simulated. See [Known limitations](#known-limitations).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
     A["Android app<br/>Java WebView"] -->|loads the bundled web app| W["Web app<br/>Vite + vanilla JavaScript"]
-    W -->|"/api requests"| S["API server<br/>Node.js + Express 5"]
+    W -->|"signed /api requests"| S["API server<br/>Node.js + Express 5"]
     S --> D[("SQLite<br/>node:sqlite")]
     S --> F["Uploaded photos<br/>server/uploads"]
     S -->|"optional"| G["Google Gemini"]
@@ -31,13 +31,13 @@ flowchart LR
 ### Project layout
 
 ```
-├── index.html, vite.config.js   Web entry point; the dev server proxies /api to port 3001
+├── index.html, vite.config.js   Web entry point; the dev server signs /api requests and forwards them
 ├── public/                      Logo and favicon
 ├── src/
 │   ├── main.js                  App start-up and tab navigation
 │   ├── components/              Screens and dialogs
 │   ├── engine/                  Matching, language parsing, listing rules, location
-│   ├── config/                  API address, session, keyboard handling
+│   ├── config/                  API client, session, keyboard handling
 │   ├── data/                    Sample data
 │   ├── styles/                  CSS
 │   └── main/                    Java backend (Spring Boot)
@@ -48,9 +48,8 @@ flowchart LR
 │   ├── security.js              Request signing, sessions, rate limits, admin access
 │   ├── ai.js                    Gemini client
 │   └── db.js, schema.sql        Database access, schema and sample data
-├── android/                     Android source and build output
-├── dist/                        Built web app
-└── home-swap-home.apk           Built Android app (debug-signed)
+├── android/                     Android source, bundled web app and build.sh
+└── dist/                        Built web app
 ```
 
 ## How matching works
@@ -109,7 +108,25 @@ You need a recent version of Node.js with `node:sqlite` (tested on Node 25).
    npm run dev
    ```
 
-`npm run build` writes the production web app to `dist/`.
+   Open <http://localhost:5173> on the same computer. The dev server refuses API requests from other devices and other websites, because it signs whatever it forwards.
+
+`npm run build` writes the production web app to `dist/`. `npx vite preview` serves it with the same signing. Any other static host needs its own signing proxy in front of the API server.
+
+### Android app
+
+You also need a JDK (11 or newer) and the Android SDK with build-tools and one platform. With `.env` in place:
+
+```bash
+./android/build.sh
+```
+
+This writes `home-swap-home.apk`, signed with the debug keystore. On an emulator the app finds the server by itself. For a phone connected by USB, forward the port first:
+
+```bash
+adb reverse tcp:3001 tcp:3001
+```
+
+The APK contains your `APP_SIGNING_KEY`, and anyone who has the file can extract it. Git ignores the APK for that reason. Use a key you can replace, and rebuild the app when you change it.
 
 ## Main API routes
 
@@ -125,11 +142,13 @@ You need a recent version of Node.js with `node:sqlite` (tested on Node 25).
 | `POST /api/share`, `GET /s/:code` | Create a share link; public listing page |
 | `GET /admin` | Metrics dashboard, protected by `ADMIN_TOKEN` |
 
-Every `/api` route except the admin ones requires a request signature in the `X-HSH-Ts`, `X-HSH-Nonce` and `X-HSH-Sig` headers. `server/security.js` documents the format.
+Every `/api` route except the admin ones requires a request signature in the `X-HSH-Ts`, `X-HSH-Nonce` and `X-HSH-Sig` headers. `server/security.js` documents the format. The Vite dev server adds it for the web app and `MainActivity.signRequest` adds it for Android, so the key is never in the web bundle. Routes that act for a user also need the session token returned at sign-up; `src/config/apiClient.js` sends it.
 
 ## Known limitations
 
-- **The clients do not sign requests yet.** The server rejects unsigned `/api` calls, but neither the web app nor the Android source in this repository adds the signature. Listings and sign-in will not load until that is added.
+- **App signing is a deterrent, not a login.** A key inside an APK can be extracted. User data is protected by session tokens, not by the signature.
+- **The Android build has not been tested on a device since signing was added.** Its signing code has been checked against the server.
+- The Admin tab inside the app shows built-in fallback figures unless the browser is signed in as admin. Use `/admin` on port 3001 for live metrics.
 - **Simulated features:** Aadhaar and document checks, video-to-photo matching, subscriptions and the demo sign-in. Do not enter real identity details.
 - **Partner services** (movers, landlord NOC, escrow) are placeholders.
 - `server/test_suite.sh` is out of date: it does not sign requests and calls login routes that no longer exist.

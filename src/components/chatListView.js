@@ -1,13 +1,13 @@
 // Matches tab: the Swap Assistant pinned on top, then mutual matches from the backend
 
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const STATUS_LABEL = { deciding: 'Deciding', moving: 'Moving', swapped: 'Swapped' };
 
 export async function fetchMatches(userId) {
-  const res = await fetch(`${getApiBase()}/api/matches?userId=${encodeURIComponent(userId)}`);
+  const res = await apiFetch(`/api/matches?userId=${encodeURIComponent(userId)}`);
   const data = await res.json();
   return data.success ? data.matches : [];
 }

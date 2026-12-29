@@ -1,6 +1,6 @@
 // Minimalistic Clean Admin Dashboard
 // Connected to user-db, tracking total successful matches and ML model parameters
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 export class AdminDashboard {
   constructor(database, onBackToApp) {
@@ -20,14 +20,14 @@ export class AdminDashboard {
 
   async loadBackendMetrics() {
     try {
-      const res = await fetch(`${getApiBase()}/api/admin/metrics`);
+      const res = await apiFetch('/api/admin/metrics');
       if (res.ok) {
         const data = await res.json();
         if (data.success && data.metrics) {
           this.metrics = data.metrics;
         }
       }
-      const swapsRes = await fetch(`${getApiBase()}/api/admin/swaps`);
+      const swapsRes = await apiFetch('/api/admin/swaps');
       if (swapsRes.ok) {
         const swapsData = await swapsRes.json();
         this.swaps = swapsData.swaps || [];
@@ -213,7 +213,7 @@ export class AdminDashboard {
 
     if (exportBtn) {
       exportBtn.addEventListener('click', () => {
-        fetch(`${getApiBase()}/api/ml/dataset`)
+        apiFetch('/api/ml/dataset')
           .then(r => r.json())
           .then(data => {
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });

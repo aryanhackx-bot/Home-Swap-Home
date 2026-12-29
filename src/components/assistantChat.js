@@ -1,7 +1,7 @@
 // Dedicated AI chat: the swap assistant knows the user's home, requirements, best candidates
 // and matches, and suggests decisions and people to pursue.
 
-import { getApiBase } from '../config/apiBase.js';
+import { apiFetch } from '../config/apiClient.js';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -97,7 +97,7 @@ export class AssistantChat {
     this.scroll();
     let reply;
     try {
-      const res = await fetch(`${getApiBase()}/api/ai/assistant`, {
+      const res = await apiFetch('/api/ai/assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId: this.db.currentUser.id, messages: this.messages })
