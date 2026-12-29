@@ -1,8 +1,8 @@
-// Client-Side Auth & Session Manager for NoBroker Swap
+// Client-Side Auth & Session Manager for Home-Swap-Home
 
 export class ClientAuthManager {
-  static TOKEN_KEY = 'nb_swap_session_token';
-  static USER_KEY = 'nb_swap_user_profile';
+  static TOKEN_KEY = 'hsh_session_token';
+  static USER_KEY = 'hsh_user_profile';
 
   static saveSession(token, user) {
     try {

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">@color/nobroker_red</item>
-        <item name="android:colorPrimaryDark">@color/nobroker_dark_red</item>
-        <item name="android:colorAccent">@color/nobroker_teal</item>
+        <item name="android:colorPrimary">@color/hsh_red</item>
+        <item name="android:colorPrimaryDark">@color/hsh_dark_red</item>
+        <item name="android:colorAccent">@color/hsh_teal</item>
         <item name="android:windowBackground">@color/window_background</item>
-        <item name="android:statusBarColor">@color/nobroker_dark_red</item>
+        <item name="android:statusBarColor">@color/hsh_dark_red</item>
         <item name="android:navigationBarColor">@color/window_background</item>
     </style>
 </resources>

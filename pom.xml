@@ -12,10 +12,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.nobroker</groupId>
-    <artifactId>nobroker-swap-backend</artifactId>
+    <groupId>com.homeswaphome</groupId>
+    <artifactId>home-swap-home-backend</artifactId>
     <version>1.0.0-SNAPSHOT</version>
-    <name>NoBroker Swap Microservice Backend</name>
+    <name>Home-Swap-Home Microservice Backend</name>
     <description>Bilateral Home Swapping Platform Backend with Hibernate, Spring Security, JWT, and Matching Engine</description>
 
     <properties>

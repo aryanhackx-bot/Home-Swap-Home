@@ -166,7 +166,7 @@ export class CardDeck {
             <button type="button" class="primary-pill-btn small" data-action="unlock">See plans</button>
           </div>` : ''}
           <button type="button" class="card-info-btn ${verified ? 'is-verified' : ''}" data-action="info"
-            aria-label="${verified ? 'NoBroker verified. Why this match' : 'Not yet verified. Why this match'}" aria-expanded="false">${INFO_ICON}</button>
+            aria-label="${verified ? 'Home-Swap-Home verified. Why this match' : 'Not yet verified. Why this match'}" aria-expanded="false">${INFO_ICON}</button>
         </div>
 
         <div class="card-details">
@@ -198,7 +198,7 @@ export class CardDeck {
 
       <div class="card-info-pop" role="dialog" aria-label="Match details" hidden>
         <div class="info-pop-status ${verified ? 'is-verified' : ''}">
-          ${verified ? 'NoBroker verified: ID, property papers and video tour checked.' : 'Not verified by NoBroker yet. Ask for documents before you commit.'}
+          ${verified ? 'Home-Swap-Home verified: ID, property papers and video tour checked.' : 'Not verified by Home-Swap-Home yet. Ask for documents before you commit.'}
         </div>
         <p class="info-pop-why">${esc(match.whyMatch)}</p>
         <div class="info-pop-label">What ${esc(firstName)} needs from your home</div>

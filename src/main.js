@@ -1,4 +1,4 @@
-// NoBroker Swap Main Application Coordinator
+// Home-Swap-Home Main Application Coordinator
 import { getApiBase } from './config/apiBase.js';
 import { installKeyboardAvoidance } from './config/keyboard.js';
 
@@ -31,7 +31,7 @@ const MATCH_POLL_MS = 8000;
 const ICON_UNDO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
 const ICON_STAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>';
 
-class NoBrokerSwapApp {
+class HomeSwapHomeApp {
   constructor(db) {
     this.db = db;
     this.db.matches = this.db.matches || [];
@@ -456,7 +456,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   };
 
   const startApp = () => {
-    window.app = new NoBrokerSwapApp(db);
+    window.app = new HomeSwapHomeApp(db);
     // Step-by-step tutorial, then invite the user to verify their profile
     new TutorialOverlay({ onDone: () => window.app.openKyc() }).show();
   };
@@ -472,7 +472,7 @@ window.addEventListener('DOMContentLoaded', async () => {
           profile.userHas.photos = profile.userHas.photos.map(p => ({ ...p, url: absoluteUrl(p.url) }));
           profile.role = profile.swapRole === 'owner' ? 'Owner' : 'Tenant';
           db.currentUser = profile;
-          window.app = new NoBrokerSwapApp(db);
+          window.app = new HomeSwapHomeApp(db);
           return;
         }
       }

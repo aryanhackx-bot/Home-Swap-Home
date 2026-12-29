@@ -1,4 +1,4 @@
-// NoBroker Swap Master Database (UserHas & UserWants Bilateral Model)
+// Home-Swap-Home Master Database (UserHas & UserWants Bilateral Model)
 
 export const initialDatabase = {
   currentUser: {
@@ -10,7 +10,7 @@ export const initialDatabase = {
     role: "Staff Software Engineer",
     verifiedStatus: {
       isVerified: true,
-      badge: "NoBroker Swap Verified",
+      badge: "Home-Swap-Home Verified",
       tenancyDocVerified: true,
       irisScanStatus: "Matched 99.4%",
       landlordConsentReceived: true,
@@ -32,9 +32,9 @@ export const initialDatabase = {
       availableFrom: "2026-11-01",
       societyName: "Tranquil Residency Koramangala",
       photos: [
-        "https://images.nobroker.in/images/ff808181681cb78101681ce5bb8925be/ff808181681cb78101681ce5bb8925be_75956_503526_medium.jpg",
-        "https://images.nobroker.in/images/8a9fba82878d629e01878d9b405a1bc9/8a9fba82878d629e01878d9b405a1bc9_856972_575141_medium.jpg",
-        "https://images.nobroker.in/images/ff80818166c599b50166c8733ae94c4e/ff80818166c599b50166c8733ae94c4e_762880_874396_medium.jpg"
+        "https://images.unsplash.com/photo-1484154218962-a197022b5858?w=900&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=900&auto=format&fit=crop&q=80",
+        "https://images.unsplash.com/photo-1567767292278-a4f21aa2d36e?w=900&auto=format&fit=crop&q=80"
       ],
       vibe: {
         petFriendly: true,
@@ -114,10 +114,10 @@ export const initialDatabase = {
         availableFrom: "2026-11-01",
         societyName: "Gulmohar Woods Gated Society",
         photos: [
-          "https://images.nobroker.in/images/8a9fba82878d629e01878d9b405a1bc9/8a9fba82878d629e01878d9b405a1bc9_856972_575141_medium.jpg",
-          "https://images.nobroker.in/images/8aa999cc9f5f8bc1019f5f993c700751/8aa999cc9f5f8bc1019f5f993c700751_83296_188027_medium.jpg",
-          "https://images.nobroker.in/images/8a9f80ed702fec3b0170329ec5dc4e4e/8a9f80ed702fec3b0170329ec5dc4e4e_9722_150221_medium.jpg",
-          "https://images.nobroker.in/images/8a9f9d82773292a40177333489713b57/8a9f9d82773292a40177333489713b57_35360_684197_medium.jpg"
+          "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=900&auto=format&fit=crop&q=80",
+          "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?w=900&auto=format&fit=crop&q=80",
+          "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=900&auto=format&fit=crop&q=80",
+          "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=900&auto=format&fit=crop&q=80"
         ],
         vibe: {
           petFriendly: true,
@@ -144,7 +144,7 @@ export const initialDatabase = {
         ],
         verification: {
           verified: true,
-          badge: "NoBroker Swap Verified",
+          badge: "Home-Swap-Home Verified",
           docConfidence: "99.2%",
           irisStatus: "VERIFIED",
           tenancyClean: true
@@ -192,9 +192,9 @@ export const initialDatabase = {
         availableFrom: "2026-11-05",
         societyName: "Silver Crest Grand Heights",
         photos: [
-          "https://images.nobroker.in/images/8aa99c3ca09fb14501a0a03b325c5493/8aa99c3ca09fb14501a0a03b325c5493_42638_250190_medium.jpg",
-          "https://images.nobroker.in/images/8aa9bfa5a0a0561c01a0a0dd70c1303c/8aa9bfa5a0a0561c01a0a0dd70c1303c_167293_269702_medium.jpg",
-          "https://images.nobroker.in/images/8a9f82e2a02d89e401a02d8f0b260067/8a9f82e2a02d89e401a02d8f0b260067_33722_606338_medium.jpg"
+          "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?w=900&auto=format&fit=crop&q=80",
+          "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?w=900&auto=format&fit=crop&q=80",
+          "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900&auto=format&fit=crop&q=80"
         ],
         vibe: {
           petFriendly: true,
@@ -220,7 +220,7 @@ export const initialDatabase = {
         ],
         verification: {
           verified: true,
-          badge: "NoBroker Swap Verified",
+          badge: "Home-Swap-Home Verified",
           docConfidence: "98.9%",
           irisStatus: "VERIFIED",
           tenancyClean: true
@@ -267,9 +267,9 @@ export const initialDatabase = {
         availableFrom: "2026-11-01",
         societyName: "Fortaleza Premium Co-op Society",
         photos: [
-          "https://images.nobroker.in/images/8a9f97838bb7024e018bb7d93e017d56/8a9f97838bb7024e018bb7d93e017d56_6320_47811_medium.jpg",
-          "https://images.nobroker.in/images/8a9f923673805ace017380e5da693dd3/8a9f923673805ace017380e5da693dd3_59580_280028_medium.jpg",
-          "https://images.nobroker.in/images/ff8081814e92b691014e9a77706d29c6/ff8081814e92b691014e9a77706d29c6_13820_538161_medium.jpg"
+          "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=900&auto=format&fit=crop&q=80",
+          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=900&auto=format&fit=crop&q=80",
+          "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900&auto=format&fit=crop&q=80"
         ],
         vibe: {
           petFriendly: true,
@@ -294,7 +294,7 @@ export const initialDatabase = {
         ],
         verification: {
           verified: true,
-          badge: "NoBroker Swap Verified",
+          badge: "Home-Swap-Home Verified",
           docConfidence: "99.0%",
           irisStatus: "VERIFIED",
           tenancyClean: true
@@ -341,8 +341,8 @@ export const initialDatabase = {
         availableFrom: "2026-11-10",
         societyName: "Aura Grande Society",
         photos: [
-          "https://images.nobroker.in/images/8a9f8e8395c31a500195c32bc12105d1/8a9f8e8395c31a500195c32bc12105d1_75534_914984_medium.jpg",
-          "https://images.nobroker.in/images/ff80818160792cc001608818bbed6777/ff80818160792cc001608818bbed6777_2596_76475_medium.jpg"
+          "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900&auto=format&fit=crop&q=80",
+          "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=900&auto=format&fit=crop&q=80"
         ],
         vibe: {
           petFriendly: false, // Difference: Not pet friendly
@@ -364,7 +364,7 @@ export const initialDatabase = {
         ],
         verification: {
           verified: true,
-          badge: "NoBroker Swap Verified",
+          badge: "Home-Swap-Home Verified",
           docConfidence: "97.5%",
           irisStatus: "VERIFIED",
           tenancyClean: true
@@ -410,8 +410,8 @@ export const initialDatabase = {
         availableFrom: "2026-11-01",
         societyName: "Ocean Breeze CHS",
         photos: [
-          "https://images.nobroker.in/images/ff8081815ed194d2015ee049312734b1/ff8081815ed194d2015ee049312734b1_87549_462776_medium.jpg",
-          "https://images.nobroker.in/images/8a9fba82878d629e01878d9b405a1bc9/8a9fba82878d629e01878d9b405a1bc9_856972_575141_medium.jpg"
+          "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=900&auto=format&fit=crop&q=80",
+          "https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=900&auto=format&fit=crop&q=80"
         ],
         vibe: {
           petFriendly: true,
@@ -430,7 +430,7 @@ export const initialDatabase = {
         amenities: ["Sea Breeze Balcony", "Lift", "Security", "Piped Gas"],
         verification: {
           verified: true,
-          badge: "NoBroker Swap Verified",
+          badge: "Home-Swap-Home Verified",
           docConfidence: "99.5%",
           irisStatus: "VERIFIED",
           tenancyClean: true

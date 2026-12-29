@@ -28,8 +28,8 @@ export class MyPropertyView {
         <div style="background:#ffffff; border-radius:20px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:var(--shadow-sm);">
           <div style="position:relative; height:200px;">
             <img src="${has.photos[0]}" alt="${has.title}" style="width:100%; height:100%; object-fit:cover;" />
-            <div style="position:absolute; top:12px; left:12px; background:rgba(255,255,255,0.95); padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:700; color:var(--nb-teal-dark);">
-               Listed on NoBroker Swap
+            <div style="position:absolute; top:12px; left:12px; background:rgba(255,255,255,0.95); padding:4px 10px; border-radius:9999px; font-size:11px; font-weight:700; color:var(--hsh-teal-dark);">
+               Listed on Home-Swap-Home
             </div>
             <div style="position:absolute; bottom:12px; left:12px; color:#ffffff; font-family:var(--font-heading); font-size:18px; font-weight:800; text-shadow:0 2px 6px rgba(0,0,0,0.6);">
               ₹${has.rent.toLocaleString('en-IN')}/mo
@@ -68,7 +68,7 @@ export class MyPropertyView {
         <div style="background:#ffffff; border-radius:18px; border:1px solid #e2e8f0; padding:16px;">
           <div style="font-family:var(--font-heading); font-size:14px; font-weight:700; color:#1e293b; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between;">
             <span>Incoming Swap Interest</span>
-            <span style="background:var(--nb-red-soft); color:var(--nb-red); font-size:11px; padding:2px 8px; border-radius:9999px;">2 Interested</span>
+            <span style="background:var(--hsh-red-soft); color:var(--hsh-red); font-size:11px; padding:2px 8px; border-radius:9999px;">2 Interested</span>
           </div>
 
           <div style="display:flex; flex-direction:column; gap:10px;">
@@ -78,7 +78,7 @@ export class MyPropertyView {
                 <div style="font-family:var(--font-heading); font-size:12px; font-weight:700;">Priya Deshmukh (Pune)</div>
                 <div style="font-size:11px; color:#64748b;">Koregaon Park 2BHK</div>
               </div>
-              <span style="font-size:11px; color:var(--nb-teal); font-weight:700;">Mutual Match </span>
+              <span style="font-size:11px; color:var(--hsh-teal); font-weight:700;">Mutual Match </span>
             </div>
 
             <div style="display:flex; align-items:center; gap:10px; padding:10px; background:#f8fafc; border-radius:12px; border:1px solid #e2e8f0;">

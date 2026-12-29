@@ -93,8 +93,7 @@ export class OnboardingModal {
         <div class="onboarding-header">
           <div class="onboarding-top-row">
             <div class="onboarding-brand">
-              <img src="https://assets.nobroker.in/static/img/logos/nb_logo_new_trans.svg" alt="NoBroker" style="height:22px;"/>
-              <span class="swap-badge-pill">SWAP</span>
+              <img src="./logo.svg" alt="Home-Swap-Home" style="height:22px;"/>
             </div>
             <div class="onboarding-step-counter">Step ${this.stepIndex + 1} of ${STEPS.length}</div>
           </div>
@@ -138,15 +137,14 @@ export class OnboardingModal {
     switch (this.step) {
       case 'account':
         return `
-          <div class="onboarding-title">Welcome to NoBroker Swap</div>
+          <div class="onboarding-title">Welcome to Home-Swap-Home</div>
           <div class="onboarding-subtitle">Relocating? Swap your rented home with someone moving the other way. No vacant days, no brokerage.</div>
 
-          <button type="button" class="nobroker-sso-btn" id="btn-nobroker-sso" ${u.ssoLinked ? 'hidden' : ''}>
-            <img src="https://assets.nobroker.in/static/img/favicon.png" alt="" width="20" height="20" />
-            <span>Continue with NoBroker</span>
+          <button type="button" class="demo-sso-btn" id="btn-demo-sso" ${u.ssoLinked ? 'hidden' : ''}>
+            <span>Continue with demo account</span>
             <span class="sso-tag">1-Tap</span>
           </button>
-          <div class="sso-banner" ${u.ssoLinked ? '' : 'hidden'}>Signed in with NoBroker. We filled in your details and your listed home.</div>
+          <div class="sso-banner" ${u.ssoLinked ? '' : 'hidden'}>Signed in with the demo account. We filled in sample details and a sample home.</div>
 
           <div class="onb-divider"><span>or enter your details</span></div>
 
@@ -273,7 +271,7 @@ export class OnboardingModal {
               <div class="photo-tile">
                 <img src="${esc(p.url)}" alt="Home photo ${i + 1}" />
                 ${i === 0 ? '<span class="photo-tag">Cover</span>' : ''}
-                ${p.source === 'nobroker' ? '<span class="photo-tag alt">From NoBroker</span>' : ''}
+                ${p.source === 'demo' ? '<span class="photo-tag alt">Demo photo</span>' : ''}
                 <button type="button" class="photo-remove" data-remove-photo="${i}" aria-label="Remove photo ${i + 1}">${ICON.close}</button>
               </div>`).join('')}
             ${count < lim.max ? `
@@ -386,7 +384,7 @@ export class OnboardingModal {
         });
         this.refreshFooter();
       }));
-      $('#btn-nobroker-sso').addEventListener('click', (e) => this.nobrokerSso(e.currentTarget));
+      $('#btn-demo-sso').addEventListener('click', (e) => this.demoSignIn(e.currentTarget));
     }
 
     if (this.step === 'city') {
@@ -610,14 +608,14 @@ export class OnboardingModal {
 
   // ---------- Step actions ----------
 
-  async nobrokerSso(btn) {
+  async demoSignIn(btn) {
     btn.disabled = true;
-    btn.querySelector('span').textContent = 'Connecting to NoBroker...';
+    btn.querySelector('span').textContent = 'Loading demo account...';
     try {
-      const res = await fetch(`${getApiBase()}/api/auth/nobroker-sso`, {
+      const res = await fetch(`${getApiBase()}/api/auth/demo-sso`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ssoSource: 'nobroker_main_app' })
+        body: JSON.stringify({ ssoSource: 'demo_account' })
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -630,7 +628,7 @@ export class OnboardingModal {
       u.avatar = v.avatar;
       u.swapRole = u.swapRole || 'tenant';
       u.ssoLinked = true;
-      // Import the home already listed on NoBroker, including its photos and details
+      // Import the demo listing, including its photos and details
       const listing = (this.db.swapCandidates || []).find(c => c.ownerId === v.id);
       const lh = listing ? listing.userHas : {};
       Object.assign(u.userHas, {
@@ -647,13 +645,13 @@ export class OnboardingModal {
         furnitureAvailable: lh.furnitureAvailable || [],
         amenities: lh.amenities || [],
         sqft: lh.sqft,
-        photos: (lh.photos || []).map(url => ({ url, source: 'nobroker' }))
+        photos: (lh.photos || []).map(url => ({ url, source: 'demo' }))
       });
       this.render();
     } catch (e) {
       btn.disabled = false;
-      btn.querySelector('span').textContent = 'Continue with NoBroker';
-      this.setError('Could not reach NoBroker. Check your connection, or enter your details below.');
+      btn.querySelector('span').textContent = 'Continue with demo account';
+      this.setError('Could not load the demo account. Check your connection, or enter your details below.');
     }
   }
 

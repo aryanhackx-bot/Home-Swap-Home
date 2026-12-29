@@ -117,7 +117,7 @@ export function registerLiveRoutes(app, db, { geocode = async () => null } = {})
   // Seeded demo swappers reply automatically; live users reply themselves
   function scheduleSeededReply(swapId, seededUserId, text) {
     const lower = text.toLowerCase();
-    let reply = 'Sounds good. My landlord is fine with a swap as long as the NOC comes through NoBroker.';
+    let reply = 'Sounds good. My landlord is fine with a swap as long as the NOC comes through Home-Swap-Home.';
     if (/furniture|sofa|table|washing/.test(lower)) reply = 'Yes, I can leave my sofa and washing machine. Can you leave your dining table and bed?';
     else if (/video|walkthrough|tour/.test(lower)) reply = 'Sure, how about tomorrow at 6:30 PM for the video walkthrough?';
     else if (/date|move|november|december|month/.test(lower)) reply = 'That date works for me. Let us both give notice to our landlords this week.';
@@ -210,7 +210,7 @@ ${msgs.slice(-30).map(m => `${m.sender_id === s.user_a_id ? 'A' : 'B'}: ${m.text
     res.json({ success: true, url: `/uploads/${name}` });
   });
 
-  // Create (or update, for the NoBroker SSO account) the user, their listing and their requirements
+  // Create (or update, for the demo account) the user, their listing and their requirements
   app.post('/api/users/signup', async (req, res) => {
     const { user = {}, has = {}, wants = {} } = req.body;
     // Homes typed in by hand get coordinates from their locality, so distance matching works
@@ -384,7 +384,7 @@ Only use facts from the chat.`,
       draft: `Write a clear draft "${draftType || 'Swap agreement terms'}" for ${who} who are swapping rental homes in India.
 Use short numbered sections in plain text, no emojis. Use only what the chat and the listing facts establish; write [to be confirmed] where a detail is not settled. End with one line saying this is a draft, not legal advice, and should be reviewed before signing.`,
       intent: `In 2-3 plain sentences, say where ${who} stand on this swap: are they still deciding, have they casually agreed, and what is blocking them?`,
-      ask: `You are the NoBroker Swap assistant inside a chat between ${who}. Answer the question below helpfully and briefly in plain text, no emojis. Refer to people by name and never guess anyone's gender. Suggest practical next steps for a safe rental swap in India where useful. Do not ask users to share phone numbers, addresses or IDs in chat.
+      ask: `You are the Home-Swap-Home assistant inside a chat between ${who}. Answer the question below helpfully and briefly in plain text, no emojis. Refer to people by name and never guess anyone's gender. Suggest practical next steps for a safe rental swap in India where useful. Do not ask users to share phone numbers, addresses or IDs in chat.
 Question from ${names[userId]}: ${prompt}`
     };
     const full = `${prompts[mode] || prompts.ask}
@@ -549,7 +549,7 @@ Person said: "${text}"`, WANTS_SCHEMA);
     const matches = all('SELECT * FROM swaps WHERE user_a_id = ? OR user_b_id = ?', userId, userId).map(s => matchSummary(s, userId))
       .map(m => `${m.partner.name} (${m.relationship}${m.intent ? `; ${m.intent}` : ''})`).join('\n');
     const convo = messages.slice(-16).map(m => `${m.role === 'user' ? me.name : 'Assistant'}: ${m.text}`).join('\n');
-    const prompt = `You are the NoBroker Swap assistant. You help ${me.name} decide which rental home swap to pursue and what to do next.
+    const prompt = `You are the Home-Swap-Home assistant. You help ${me.name} decide which rental home swap to pursue and what to do next.
 Be brief and practical, plain text, no emojis, no percentages (say "strong fit" or "weak fit" instead). Refer to people by name and never guess anyone's gender: use their name or they/them. Recommend specific people from the list by name and say why. Remind them to keep personal details private until a draft agreement exists.
 
 Their home: ${me.userHas ? `${me.userHas.title}, ${me.userHas.locality}, ${me.userHas.city}, Rs ${me.userHas.rent}/month, ${me.userHas.bhk}` : 'not listed'}

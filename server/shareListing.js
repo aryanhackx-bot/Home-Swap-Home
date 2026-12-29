@@ -1,6 +1,6 @@
 // Shareable swap listings: a public page per listing (with Open Graph tags for WhatsApp and social
 // previews) whose only action is "Join to swap". Nobody can swap from the page itself: they must
-// onboard onto NoBroker Swap and verify with NB Trust. Views and joins are counted per link.
+// onboard onto Home-Swap-Home and verify with HSH Trust. Views and joins are counted per link.
 
 import crypto from 'crypto';
 import { signUploadPath } from './security.js';
@@ -75,7 +75,7 @@ export function registerShareRoutes(app, db) {
     }
     const listing = listingFor(link.code);
     const url = `${baseUrl(req)}/s/${link.code}`;
-    const text = `I'm moving${listing.movingTo ? ` to ${listing.movingTo}` : ''} and swapping my ${listing.bhk} in ${listing.locality}, ${listing.city} (${inr(listing.rent)}/month). Moving to ${listing.city}? Swap homes with me on NoBroker Swap: no brokerage, no double rent, verified by NB Trust.`;
+    const text = `I'm moving${listing.movingTo ? ` to ${listing.movingTo}` : ''} and swapping my ${listing.bhk} in ${listing.locality}, ${listing.city} (${inr(listing.rent)}/month). Moving to ${listing.city}? Swap homes with me on Home-Swap-Home: no brokerage, no double rent, verified by HSH Trust.`;
     res.json({ success: true, code: link.code, url, text, views: link.views, joins: link.joins });
   });
 
@@ -107,23 +107,23 @@ export function registerShareRoutes(app, db) {
     const base = baseUrl(req);
     // Uploaded photos are only reachable through signed, expiring URLs
     const abs = (u) => (u && u.startsWith('/uploads/') ? `${base}${signUploadPath(u)}` : u);
-    const joinApp = `nbswap://swap/${encodeURIComponent(code)}`;
+    const joinApp = `homeswaphome://swap/${encodeURIComponent(code)}`;
 
     if (!listing) {
-      return res.status(404).send(page({ title: 'Swap link not found · NoBroker Swap', body: `
+      return res.status(404).send(page({ title: 'Swap link not found · Home-Swap-Home', body: `
         <main class="wrap"><h1>This swap link is no longer available</h1>
-        <p class="lead">The home may already be swapped. You can still find your own swap on NoBroker Swap.</p>
-        <a class="btn primary" href="/nobroker-swap.apk">Download NoBroker Swap</a></main>` }));
+        <p class="lead">The home may already be swapped. You can still find your own swap on Home-Swap-Home.</p>
+        <a class="btn primary" href="/home-swap-home.apk">Download Home-Swap-Home</a></main>` }));
     }
 
     const ogTitle = `Swap homes: ${listing.bhk} in ${listing.locality}, ${listing.city} · ${inr(listing.rent)}/month`;
-    const ogDesc = `${listing.ownerFirstName} is moving${listing.movingTo ? ` to ${listing.movingTo}` : ''}. Moving to ${listing.city}? Swap homes on NoBroker Swap: no brokerage, no double rent. Join and verify with NB Trust to swap.`;
+    const ogDesc = `${listing.ownerFirstName} is moving${listing.movingTo ? ` to ${listing.movingTo}` : ''}. Moving to ${listing.city}? Swap homes on Home-Swap-Home: no brokerage, no double rent. Join and verify with HSH Trust to swap.`;
     res.send(page({
-      title: `${ogTitle} · NoBroker Swap`,
+      title: `${ogTitle} · Home-Swap-Home`,
       head: `
         <meta name="description" content="${esc(ogDesc)}">
         <meta property="og:type" content="website">
-        <meta property="og:site_name" content="NoBroker Swap">
+        <meta property="og:site_name" content="Home-Swap-Home">
         <meta property="og:title" content="${esc(ogTitle)}">
         <meta property="og:description" content="${esc(ogDesc)}">
         ${listing.photos[0] ? `<meta property="og:image" content="${esc(abs(listing.photos[0]))}">` : ''}
@@ -131,7 +131,7 @@ export function registerShareRoutes(app, db) {
         <meta name="twitter:card" content="summary_large_image">`,
       body: `
         <main class="wrap">
-          <div class="brand">NoBroker <span>Swap</span></div>
+          <div class="brand">Home-Swap-<span>Home</span></div>
           ${listing.photos.length ? `<div class="photos">${listing.photos.map(u => `<img src="${esc(abs(u))}" alt="Photo of the home" loading="lazy">`).join('')}</div>` : ''}
           <h1>${esc(listing.title)}</h1>
           <p class="where">${esc(listing.locality)}, ${esc(listing.city)} · ${esc(listing.bhk)}${listing.furnishing ? ` · ${esc(listing.furnishing)}` : ''}</p>
@@ -143,14 +143,14 @@ export function registerShareRoutes(app, db) {
           ${listing.description ? `<p class="desc">${esc(listing.description)}</p>` : ''}
           ${listing.active ? `
           <section class="join">
-            <h2>Swap with NB Trust</h2>
-            <p>To keep every swap safe, you can only request this swap from inside NoBroker Swap. Join, list your home and verify with NB Trust (Aadhaar eKYC and a utility bill). Contact details are never shared here.</p>
-            <a class="btn primary" href="${esc(joinApp)}">Open in the NoBroker Swap app</a>
-            <a class="btn" href="/nobroker-swap.apk">Download the app (Android)</a>
+            <h2>Swap with HSH Trust</h2>
+            <p>To keep every swap safe, you can only request this swap from inside Home-Swap-Home. Join, list your home and verify with HSH Trust (Aadhaar eKYC and a utility bill). Contact details are never shared here.</p>
+            <a class="btn primary" href="${esc(joinApp)}">Open in the Home-Swap-Home app</a>
+            <a class="btn" href="/home-swap-home.apk">Download the app (Android)</a>
           </section>` : `
-          <section class="join"><h2>This home is already being swapped</h2><p>Find your own swap on NoBroker Swap.</p>
-            <a class="btn primary" href="/nobroker-swap.apk">Download NoBroker Swap</a></section>`}
-          <p class="fine">${listing.verified ? 'This listing is NoBroker verified.' : 'This listing has not completed NoBroker verification yet.'}</p>
+          <section class="join"><h2>This home is already being swapped</h2><p>Find your own swap on Home-Swap-Home.</p>
+            <a class="btn primary" href="/home-swap-home.apk">Download Home-Swap-Home</a></section>`}
+          <p class="fine">${listing.verified ? 'This listing is Home-Swap-Home verified.' : 'This listing has not completed Home-Swap-Home verification yet.'}</p>
         </main>`
     }));
   });

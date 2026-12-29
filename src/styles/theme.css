@@ -1,24 +1,24 @@
-/* NoBroker Swap Design System & Core Theme */
+/* Home-Swap-Home Design System & Core Theme */
 
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* NoBroker Brand Colors */
-  --nb-red: #fd3752;
-  --nb-red-dark: #d31831;
-  --nb-red-soft: #ffebee;
-  --nb-teal: #009587;
-  --nb-teal-dark: #007a6f;
-  --nb-teal-light: #e0f2f1;
-  --nb-dark: #222222;
-  --nb-gray: #424242;
-  --nb-gray-muted: #757575;
-  --nb-border: #e0e0e0;
-  --nb-border-light: #eeeeee;
-  --nb-bg: #f5f7fa;
-  --nb-card-bg: #ffffff;
-  --nb-amber: #ff9800;
-  --nb-blue: #1976d2;
+  /* Home-Swap-Home Brand Colors */
+  --hsh-red: #fd3752;
+  --hsh-red-dark: #d31831;
+  --hsh-red-soft: #ffebee;
+  --hsh-teal: #009587;
+  --hsh-teal-dark: #007a6f;
+  --hsh-teal-light: #e0f2f1;
+  --hsh-dark: #222222;
+  --hsh-gray: #424242;
+  --hsh-gray-muted: #757575;
+  --hsh-border: #e0e0e0;
+  --hsh-border-light: #eeeeee;
+  --hsh-bg: #f5f7fa;
+  --hsh-card-bg: #ffffff;
+  --hsh-amber: #ff9800;
+  --hsh-blue: #1976d2;
 
   /* Typography */
   --font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -44,7 +44,7 @@
 body {
   font-family: var(--font-body);
   background: #0f172a;
-  color: var(--nb-dark);
+  color: var(--hsh-dark);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -89,7 +89,7 @@ body {
 }
 
 .mode-btn.active {
-  background: var(--nb-red);
+  background: var(--hsh-red);
   color: #ffffff;
   box-shadow: 0 2px 10px rgba(253, 55, 82, 0.4);
 }
@@ -225,11 +225,11 @@ body {
   display: none;
 }
 
-/* App Header (NoBroker brand & live route) */
+/* App Header (Home-Swap-Home brand & live route) */
 .app-header {
   height: 64px;
   background: #ffffff;
-  border-bottom: 1px solid var(--nb-border-light);
+  border-bottom: 1px solid var(--hsh-border-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -250,7 +250,7 @@ body {
 }
 
 .swap-badge-pill {
-  background: linear-gradient(135deg, var(--nb-red), #e11d48);
+  background: linear-gradient(135deg, var(--hsh-red), #e11d48);
   color: #ffffff;
   font-family: var(--font-heading);
   font-size: 11px;
@@ -265,8 +265,8 @@ body {
 }
 
 .route-pill-btn {
-  background: var(--nb-teal-light);
-  color: var(--nb-teal-dark);
+  background: var(--hsh-teal-light);
+  color: var(--hsh-teal-dark);
   font-family: var(--font-heading);
   font-size: 12px;
   font-weight: 600;
@@ -291,7 +291,7 @@ body {
   border-radius: 50%;
   background: #f1f5f9;
   border: none;
-  color: var(--nb-gray);
+  color: var(--hsh-gray);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -307,7 +307,7 @@ body {
 .notification-dot {
   width: 8px;
   height: 8px;
-  background: var(--nb-red);
+  background: var(--hsh-red);
   border-radius: 50%;
   position: absolute;
   top: 6px;
@@ -321,7 +321,7 @@ body {
   display: flex;
   overflow: hidden;
   position: relative;
-  background: var(--nb-bg);
+  background: var(--hsh-bg);
 }
 
 /* Responsive Desktop Split Columns */
@@ -330,7 +330,7 @@ body {
   width: 340px;
   padding: 20px;
   background: #ffffff;
-  border-right: 1px solid var(--nb-border-light);
+  border-right: 1px solid var(--hsh-border-light);
   overflow-y: auto;
 }
 
@@ -339,7 +339,7 @@ body {
   width: 340px;
   padding: 20px;
   background: #ffffff;
-  border-left: 1px solid var(--nb-border-light);
+  border-left: 1px solid var(--hsh-border-light);
   overflow-y: auto;
 }
 
@@ -363,7 +363,7 @@ body {
 .bottom-nav {
   height: 60px;
   background: #ffffff;
-  border-top: 1px solid var(--nb-border-light);
+  border-top: 1px solid var(--hsh-border-light);
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -378,7 +378,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  color: var(--nb-gray-muted);
+  color: var(--hsh-gray-muted);
   font-family: var(--font-heading);
   font-size: 11px;
   font-weight: 500;
@@ -390,7 +390,7 @@ body {
 }
 
 .nav-item.active {
-  color: var(--nb-red);
+  color: var(--hsh-red);
   font-weight: 600;
 }
 
@@ -398,7 +398,7 @@ body {
   position: absolute;
   top: 2px;
   right: 12px;
-  background: var(--nb-red);
+  background: var(--hsh-red);
   color: #ffffff;
   font-size: 9px;
   font-weight: 700;
@@ -406,9 +406,9 @@ body {
   border-radius: 9999px;
 }
 
-/* Signature NoBroker Red Glow Utility */
-.nb-red-glow {
-  border: 1.5px solid var(--nb-red) !important;
+/* Signature Home-Swap-Home Red Glow Utility */
+.hsh-red-glow {
+  border: 1.5px solid var(--hsh-red) !important;
   box-shadow: 0 0 0 3px rgba(253, 55, 82, 0.15), 0 0 20px rgba(253, 55, 82, 0.3) !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }

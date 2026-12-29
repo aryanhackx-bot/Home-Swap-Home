@@ -131,7 +131,7 @@ export class LiveConsole {
         <div class="console-header">
           <div class="console-title-group">
             <div class="live-pulse-dot"></div>
-            <span>NoBroker Swap Telemetry Console</span>
+            <span>Home-Swap-Home Telemetry Console</span>
           </div>
 
           <div class="console-window-controls">

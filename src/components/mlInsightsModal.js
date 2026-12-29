@@ -32,7 +32,7 @@ export class MlInsightsModal {
       <div class="swap-dna-sheet">
         <div class="swap-dna-header">
           <div class="swap-dna-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--nb-teal)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--hsh-teal)" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
             Why this match
           </div>
           <button class="chat-close-btn" id="ml-close-btn" aria-label="Close"></button>
@@ -64,7 +64,7 @@ export class MlInsightsModal {
           </div>
         </div>
 
-        <div style="padding:14px 20px; border-top:1px solid var(--nb-border-light);">
+        <div style="padding:14px 20px; border-top:1px solid var(--hsh-border-light);">
           <button class="match-chat-btn" id="ml-okay-btn" style="width:100%;">
             Close
           </button>

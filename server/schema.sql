@@ -1,4 +1,4 @@
--- NoBroker Swap Relational Database Schema
+-- Home-Swap-Home Relational Database Schema
 -- Designed following /backend-database-engineer standards
 
 CREATE TABLE IF NOT EXISTS users (

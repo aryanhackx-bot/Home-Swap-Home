@@ -1,6 +1,6 @@
 // Backend lockdown for LAN / Docker deployment.
 //
-// 1. App signature: every /api request must be signed by the NoBroker Swap app.
+// 1. App signature: every /api request must be signed by the Home-Swap-Home app.
 //    sig = HMAC-SHA256(APP_SIGNING_KEY, METHOD \n PATH?QUERY \n TIMESTAMP \n NONCE \n SHA256(BODY))
 //    The key lives in the APK's Java layer (not the web bundle). Requests older than 5 minutes
 //    or reusing a nonce are rejected (no replay).
@@ -57,11 +57,11 @@ export function signRequest(key, method, pathAndQuery, ts, nonce, bodyHash) {
 
 export function requireAppSignature(req, res, next) {
   if (!APP_SIGNING_KEY || APP_SIGNING_KEY.length < 32) return deny(res, 503, 'SERVER_NOT_CONFIGURED', 'Server signing key is not configured');
-  const ts = Number(req.get('X-NB-Ts'));
-  const nonce = String(req.get('X-NB-Nonce') || '');
-  const sig = String(req.get('X-NB-Sig') || '');
+  const ts = Number(req.get('X-HSH-Ts'));
+  const nonce = String(req.get('X-HSH-Nonce') || '');
+  const sig = String(req.get('X-HSH-Sig') || '');
   if (!ts || !/^[A-Za-z0-9_-]{16,64}$/.test(nonce) || !/^[a-f0-9]{64}$/.test(sig)) {
-    return deny(res, 401, 'APP_SIGNATURE_REQUIRED', 'This API is only available to the NoBroker Swap app');
+    return deny(res, 401, 'APP_SIGNATURE_REQUIRED', 'This API is only available to the Home-Swap-Home app');
   }
   if (Math.abs(Date.now() - ts) > MAX_SKEW_MS) return deny(res, 401, 'SIGNATURE_EXPIRED', 'Request expired. Check the phone clock.');
   if (seenNonces.has(nonce)) return deny(res, 401, 'REPLAYED_REQUEST', 'Request already used');
@@ -150,7 +150,7 @@ export function requireAdmin(req, res, next) {
   if (h.startsWith('Basic ')) supplied = Buffer.from(h.slice(6), 'base64').toString().split(':').slice(1).join(':');
   else if (h.startsWith('Bearer ')) supplied = h.slice(7);
   if (supplied && safeEqual(supplied, ADMIN_TOKEN)) return next();
-  res.set('WWW-Authenticate', 'Basic realm="NoBroker Swap admin", charset="UTF-8"');
+  res.set('WWW-Authenticate', 'Basic realm="Home-Swap-Home admin", charset="UTF-8"');
   return res.status(401).send('Admin sign-in required');
 }
 

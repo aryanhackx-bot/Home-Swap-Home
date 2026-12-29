@@ -1,5 +1,5 @@
 {
-  "name": "nobroker-swap",
+  "name": "home-swap-home",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -12,6 +12,10 @@
     "vite": "^6.0.0"
   },
   "dependencies": {
-    "canvas-confetti": "^1.9.4"
+    "@google/genai": "^3.12.0",
+    "canvas-confetti": "^1.9.4",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "leaflet": "^1.9.4"
   }
 }

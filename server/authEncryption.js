@@ -1,10 +1,10 @@
-// Dedicated Auth Encryption & Security Protocol for NoBroker Swap
+// Dedicated Auth Encryption & Security Protocol for Home-Swap-Home
 // Built with Node.js built-in crypto (PBKDF2, AES-256-GCM, HMAC-SHA256)
 
 import crypto from 'crypto';
 
-const SECRET_KEY = process.env.AUTH_SECRET_KEY || 'nobroker-swap-master-cryptographic-salt-2026';
-const AES_KEY = crypto.scryptSync(SECRET_KEY, 'nobroker-salt', 32); // 256-bit key for AES-GCM
+const SECRET_KEY = process.env.AUTH_SECRET_KEY || 'home-swap-home-master-cryptographic-salt-2026';
+const AES_KEY = crypto.scryptSync(SECRET_KEY, 'home-swap-home-salt', 32); // 256-bit key for AES-GCM
 
 export class AuthEncryptionProtocol {
   /**
@@ -79,7 +79,7 @@ export class AuthEncryptionProtocol {
    * 5. Generate Tamper-Proof HMAC Session Token (JWT-equivalent)
    */
   static generateSessionToken(userPayload) {
-    const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'NB-SWAP-AUTH' })).toString('base64url');
+    const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'HSH-AUTH' })).toString('base64url');
     const payloadData = {
       ...userPayload,
       iat: Math.floor(Date.now() / 1000),

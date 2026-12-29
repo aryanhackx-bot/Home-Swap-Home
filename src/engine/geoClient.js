@@ -21,16 +21,16 @@ export async function reversePlace(lat, lng) {
  */
 export function currentPosition() {
   // Android app: ask the native layer (reliable GPS/network fix, proper permission prompt)
-  if (window.NoBrokerNative && typeof window.NoBrokerNative.requestLocation === 'function') {
+  if (window.HomeSwapHomeNative && typeof window.HomeSwapHomeNative.requestLocation === 'function') {
     return new Promise((resolve, reject) => {
       const id = `loc${Date.now()}`;
-      window.__nbLocationCallbacks = window.__nbLocationCallbacks || {};
-      window.__nbLocationCallbacks[id] = (lat, lng, error) => {
-        delete window.__nbLocationCallbacks[id];
+      window.__hshLocationCallbacks = window.__hshLocationCallbacks || {};
+      window.__hshLocationCallbacks[id] = (lat, lng, error) => {
+        delete window.__hshLocationCallbacks[id];
         if (error) reject(new Error(error));
         else resolve({ lat, lng });
       };
-      window.NoBrokerNative.requestLocation(id);
+      window.HomeSwapHomeNative.requestLocation(id);
     });
   }
   return new Promise((resolve, reject) => {

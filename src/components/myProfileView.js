@@ -1,5 +1,5 @@
 // My Profile: who I am and verification, my home and photos, how my card is laid out,
-// what I am looking for, and NoBroker services (formerly the Services tab).
+// what I am looking for, and partner services (formerly the Services tab).
 
 import { SwapDnaPanel } from './swapDnaPanel.js';
 import { CardDeck, swapRoleLabel } from './cardDeck.js';
@@ -12,21 +12,10 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 const SERVICES = [
-  { id: 'noc', title: 'Landlord NOC draft', text: 'A tri-party NOC your landlord can e-sign, so the lease moves to your swap partner with no vacant days.', action: 'Open in NoBroker app' },
-  { id: 'movers', title: 'Packers & movers', text: 'Verified movers for the items you are not swapping, with a swapper discount.', action: 'Open in NoBroker app' },
-  { id: 'escrow', title: 'Rent & deposit escrow', text: 'Hold both deposits safely until keys change hands on move-in day.', action: 'Open in NoBroker app' },
+  { id: 'noc', title: 'Landlord NOC draft', text: 'A tri-party NOC your landlord can e-sign, so the lease moves to your swap partner with no vacant days.', action: 'Coming soon' },
+  { id: 'movers', title: 'Packers & movers', text: 'Verified movers for the items you are not swapping, with a swapper discount.', action: 'Coming soon' },
+  { id: 'escrow', title: 'Rent & deposit escrow', text: 'Hold both deposits safely until keys change hands on move-in day.', action: 'Coming soon' },
 ];
-
-/**
- * Opens the NoBroker app when installed (Android bridge), otherwise nobroker.in
- */
-export function openNoBrokerApp(section = '') {
-  if (window.NoBrokerNative && typeof window.NoBrokerNative.openNoBrokerApp === 'function') {
-    window.NoBrokerNative.openNoBrokerApp(section);
-    return;
-  }
-  window.open('https://www.nobroker.in/', '_blank', 'noopener');
-}
 
 export class MyProfileView {
   constructor(database, { onPreferencesUpdated = () => {}, onVerify = () => {}, onSubscribe = () => {} } = {}) {
@@ -128,7 +117,7 @@ export class MyProfileView {
 
         <section class="profile-verify ${user.verified ? 'is-verified' : ''}">
           <div>
-            <div class="profile-verify-title">${user.verified ? 'NoBroker verified' : 'Not verified yet'}</div>
+            <div class="profile-verify-title">${user.verified ? 'Home-Swap-Home verified' : 'Not verified yet'}</div>
             <div class="profile-verify-text">${user.verified
               ? `Aadhaar eKYC and ${esc(user.kyc?.documentType || 'property document')} checked.`
               : 'Verify with Aadhaar eKYC and a property document to get the green badge on your card.'}</div>
@@ -152,7 +141,7 @@ export class MyProfileView {
         <section class="profile-share">
           <div>
             <div class="profile-share-title">Find your swap faster</div>
-            <div class="profile-share-text">Share your listing on WhatsApp or social media. People who want it join NoBroker Swap and verify with NB Trust to swap.</div>
+            <div class="profile-share-text">Share your listing on WhatsApp or social media. People who want it join Home-Swap-Home and verify with HSH Trust to swap.</div>
           </div>
           <button class="primary-pill-btn small" id="profile-share-btn">Share listing</button>
         </section>` : ''}
@@ -217,7 +206,7 @@ export class MyProfileView {
                   <div class="service-title">${s.title}</div>
                   <div class="service-desc">${s.text}</div>
                 </div>
-                <button class="secondary-pill-btn small" data-service="${s.id}">${s.action}</button>
+                <button class="secondary-pill-btn small" data-service="${s.id}" disabled>${s.action}</button>
               </div>`).join('')}
           </div>
         </section>
@@ -277,8 +266,6 @@ export class MyProfileView {
       this.saveToServer({ photos: has.photos.map(p => p.path || p.url.replace(getApiBase(), '')) });
       this.render();
     }));
-
-    this.container.querySelectorAll('[data-service]').forEach(btn => btn.addEventListener('click', () => openNoBrokerApp(btn.dataset.service)));
   }
 
   /**

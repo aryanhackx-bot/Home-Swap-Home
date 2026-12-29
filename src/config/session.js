@@ -1,6 +1,6 @@
 // Remembers the signed-up user on this device so the app reopens to their account
 
-const KEY = 'nb_swap_user_id';
+const KEY = 'hsh_user_id';
 
 export function saveSession(userId) {
   try {

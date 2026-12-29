@@ -5,13 +5,13 @@ server:
 
 spring:
   application:
-    name: nobroker-swap-backend
+    name: home-swap-home-backend
   profiles:
     active: dev
 
   # Default Dev profile: In-memory H2 DB with web console
   datasource:
-    url: jdbc:h2:mem:nobroker_swap_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    url: jdbc:h2:mem:home_swap_home_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     driver-class-name: org.h2.Driver
     username: sa
     password: password

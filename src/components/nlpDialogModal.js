@@ -44,7 +44,7 @@ export class NlpDialogModal {
         </div>
 
         <!-- Natural Language Input Box with Subtle Red Glow -->
-        <div class="nl-input-box nb-red-glow" style="margin-bottom:12px;">
+        <div class="nl-input-box hsh-red-glow" style="margin-bottom:12px;">
           <input 
             type="text" 
             class="nl-input-field" 
