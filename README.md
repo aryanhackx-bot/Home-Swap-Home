@@ -1,4 +1,4 @@
-# NoBroker Swap — Enterprise Java Spring Boot Microservice Backend
+# Home-Swap-Home — Enterprise Java Spring Boot Microservice Backend
 
 A production-grade Java Microservice backend for the **NoBroker Swap** platform. Built using **Spring Boot 3**, **Hibernate / Spring Data JPA**, **Spring Security 6 (JWT)**, and **Dual Database Support** (in-memory H2 for zero-configuration local development + PostgreSQL for production).
 
