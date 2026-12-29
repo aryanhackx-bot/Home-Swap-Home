@@ -263,7 +263,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'home-swap-home-api', port: PORT, db: 'sqlite3-native' });
 });
 
-// 1c. "Continue with demo account" one-tap sign-in (sample data, no external provider)
+// 1c. "Continue with us" one-tap sign-in (sample data, no external provider)
 app.post('/api/auth/demo-sso', (req, res) => {
   const { ssoSource = 'demo_account' } = req.body;
 

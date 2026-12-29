@@ -141,10 +141,10 @@ export class OnboardingModal {
           <div class="onboarding-subtitle">Relocating? Swap your rented home with someone moving the other way. No vacant days, no brokerage.</div>
 
           <button type="button" class="demo-sso-btn" id="btn-demo-sso" ${u.ssoLinked ? 'hidden' : ''}>
-            <span>Continue with demo account</span>
+            <span>Continue with us</span>
             <span class="sso-tag">1-Tap</span>
           </button>
-          <div class="sso-banner" ${u.ssoLinked ? '' : 'hidden'}>Signed in with the demo account. We filled in sample details and a sample home.</div>
+          <div class="sso-banner" ${u.ssoLinked ? '' : 'hidden'}>You are signed in. We filled in sample details and a sample home.</div>
 
           <div class="onb-divider"><span>or enter your details</span></div>
 
@@ -610,7 +610,7 @@ export class OnboardingModal {
 
   async demoSignIn(btn) {
     btn.disabled = true;
-    btn.querySelector('span').textContent = 'Loading demo account...';
+    btn.querySelector('span').textContent = 'Signing you in...';
     try {
       const res = await fetch(`${getApiBase()}/api/auth/demo-sso`, {
         method: 'POST',
@@ -650,8 +650,8 @@ export class OnboardingModal {
       this.render();
     } catch (e) {
       btn.disabled = false;
-      btn.querySelector('span').textContent = 'Continue with demo account';
-      this.setError('Could not load the demo account. Check your connection, or enter your details below.');
+      btn.querySelector('span').textContent = 'Continue with us';
+      this.setError('Could not sign you in. Check your connection, or enter your details below.');
     }
   }
 

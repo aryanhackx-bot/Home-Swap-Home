@@ -34,7 +34,7 @@ echo "$LOGIN_RES" | grep -q '"success":true' && echo " Auth login verified again
 TOKEN=$(echo "$LOGIN_RES" | grep -o '"token":"[^"]*' | cut -d'"' -f4)
 echo "Acquired session token: ${TOKEN:0:20}..."
 
-echo -e "\n[5/8] Testing Auth: /api/auth/demo-sso (Continue with demo account)..."
+echo -e "\n[5/8] Testing Auth: /api/auth/demo-sso (Continue with us)..."
 SSO_PAYLOAD='{"demoUid":"HSH-MUM-98442","phone":"9988776655","name":"Vikram Malhotra","verified":true,"authTimestamp":1726670000}'
 SSO_RES=$(curl -s -X POST "$BASE_URL/api/auth/demo-sso" -H "Content-Type: application/json" -d "$SSO_PAYLOAD")
 echo "$SSO_RES" | grep -q '"success":true' && echo " Demo SSO handshake passed with verified badge & HMAC token!" || (echo " SSO failed: $SSO_RES" && exit 1)
