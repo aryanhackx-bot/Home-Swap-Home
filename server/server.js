@@ -439,7 +439,7 @@ const geoCache = new Map();
 async function nominatim(pathAndQuery) {
   if (geoCache.has(pathAndQuery)) return geoCache.get(pathAndQuery);
   const res = await fetch(`https://nominatim.openstreetmap.org/${pathAndQuery}`, {
-    headers: { 'User-Agent': 'HomeSwapHome/1.0 (local prototype)', 'Accept-Language': 'en' }
+    headers: { 'User-Agent': 'HomeSwapHome-AIThon/1.0 (local prototype)', 'Accept-Language': 'en' }
   });
   if (!res.ok) throw new Error(`Nominatim HTTP ${res.status}`);
   const data = await res.json();
