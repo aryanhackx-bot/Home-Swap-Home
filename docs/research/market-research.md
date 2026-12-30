@@ -1,4 +1,4 @@
-# Research Report: NoBroker Swap, rental home swapping for inter-city relocation in India
+# Research Report: Home-Swap-Home, rental home swapping for inter-city relocation in India
 
 Version 1.0 · Created 2026-09-19 · Mode: Create · Types: Market, Competitive
 
@@ -90,7 +90,7 @@ Large rental inventories; tenants still search, pay deposits and often brokerage
 Free, but no verification, no landlord involvement, no protection of money.
 
 ### Feature Comparison Matrix
-| Feature | NoBroker Swap | HomeExchange | Listing portals | Informal groups |
+| Feature | Home-Swap-Home | HomeExchange | Listing portals | Informal groups |
 |---|---|---|---|---|
 | Long-term relocation swap | Yes | No | No | Ad hoc |
 | Two-sided (bilateral) matching | Yes | Partly | No | No |

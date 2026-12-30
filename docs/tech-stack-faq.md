@@ -1,4 +1,4 @@
-# NoBroker Swap: Tech Stack and FAQ
+# Home-Swap-Home: Tech Stack and FAQ
 
 A reference for questions from the audience. Everything here describes what is built and running today. Where something is simulated or planned, the answer says so plainly.
 
@@ -22,11 +22,11 @@ Runtime dependencies are deliberately few: `express`, `cors`, `@google/genai`, `
 
 ## Product and architecture
 
-**What is NoBroker Swap, in one sentence?**
+**What is Home-Swap-Home, in one sentence?**
 Two tenants moving between cities in opposite directions match, chat with AI help, agree terms and swap homes, with no brokerage, no double rent and no vacant days for the landlords.
 
 **How is the app built?**
-The user interface is a web app written in plain JavaScript. It ships inside a thin Android app (a `WebView` in `MainActivity.java`). The Java layer adds what a web page cannot do reliably: native location, camera and file picking, the share sheet, opening the NoBroker app, and holding the request-signing key.
+The user interface is a web app written in plain JavaScript. It ships inside a thin Android app (a `WebView` in `MainActivity.java`). The Java layer adds what a web page cannot do reliably: native location, camera and file picking, the share sheet, and holding the request-signing key.
 
 **Why a WebView shell and not native Kotlin or a framework like React Native?**
 Speed. One codebase serves the phone app, the browser version and the desktop demo view, so a change is built and tested once. The trade-off is that it is not a fully native UI. For a prototype this was the right call. A production app could keep the same backend and move the interface to Kotlin or Flutter.

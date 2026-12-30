@@ -3,7 +3,7 @@ set -e
 
 BASE_URL="http://localhost:3001"
 echo "=========================================="
-echo " NoBroker Swap Backend & NLP Test Suite   "
+echo " Home-Swap-Home Backend & NLP Test Suite   "
 echo "=========================================="
 
 echo -e "\n[1/8] Testing /api/health..."
@@ -34,10 +34,10 @@ echo "$LOGIN_RES" | grep -q '"success":true' && echo " Auth login verified again
 TOKEN=$(echo "$LOGIN_RES" | grep -o '"token":"[^"]*' | cut -d'"' -f4)
 echo "Acquired session token: ${TOKEN:0:20}..."
 
-echo -e "\n[5/8] Testing Auth: /api/auth/nobroker-sso (Continue with NoBroker)..."
-SSO_PAYLOAD='{"nobrokerUid":"NB-MUM-98442","phone":"9988776655","name":"Vikram Malhotra","verified":true,"authTimestamp":1726670000}'
-SSO_RES=$(curl -s -X POST "$BASE_URL/api/auth/nobroker-sso" -H "Content-Type: application/json" -d "$SSO_PAYLOAD")
-echo "$SSO_RES" | grep -q '"success":true' && echo " NoBroker SSO handshake passed with verified badge & HMAC token!" || (echo " SSO failed: $SSO_RES" && exit 1)
+echo -e "\n[5/8] Testing Auth: /api/auth/demo-sso (Continue with us)..."
+SSO_PAYLOAD='{"demoUid":"HSH-MUM-98442","phone":"9988776655","name":"Vikram Malhotra","verified":true,"authTimestamp":1726670000}'
+SSO_RES=$(curl -s -X POST "$BASE_URL/api/auth/demo-sso" -H "Content-Type: application/json" -d "$SSO_PAYLOAD")
+echo "$SSO_RES" | grep -q '"success":true' && echo " Demo SSO handshake passed with verified badge & HMAC token!" || (echo " SSO failed: $SSO_RES" && exit 1)
 
 echo -e "\n[6/8] Testing NLP Standardization Engine: /api/nlp/standardize..."
 NLP_PAYLOAD='{"query":"Looking for a pet friendly 3 BHK high rise in Baner Pune with EV car charger, gym, swimming pool and east facing balcony under 45k"}'

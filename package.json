@@ -1,5 +1,5 @@
 {
-  "name": "nobroker-swap",
+  "name": "home-swap-home",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -22,5 +22,5 @@
     "leaflet": "^1.9.4",
     "qrcode": "^1.5.4"
   },
-  "description": "NoBroker Swap: bilateral house-swap platform for inter-city relocation (Vite frontend, Express + SQLite backend, Android WebView shell)."
+  "description": "Home-Swap-Home: bilateral house-swap platform for inter-city relocation (Vite frontend, Express + SQLite backend, Android WebView shell)."
 }

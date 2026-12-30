@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="nobroker_red">#FD3752</color>
-    <color name="nobroker_dark_red">#D9223C</color>
-    <color name="nobroker_teal">#009587</color>
+    <color name="hsh_red">#FD3752</color>
+    <color name="hsh_dark_red">#D9223C</color>
+    <color name="hsh_teal">#009587</color>
     <color name="window_background">#0A0E1A</color>
 </resources>

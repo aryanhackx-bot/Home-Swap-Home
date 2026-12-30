@@ -7,7 +7,7 @@ import crypto from 'crypto';
 import express from 'express';
 import QRCode from 'qrcode';
 
-const APK_PATH = () => process.env.APK_PATH || path.resolve('nobroker-swap.apk');
+const APK_PATH = () => process.env.APK_PATH || path.resolve('home-swap-home.apk');
 const BRAND_DIR = () => path.resolve('public', 'brand');
 const MANIFEST = () => path.resolve('android', 'AndroidManifest.xml');
 
@@ -36,11 +36,11 @@ export function registerDownloadRoutes(app) {
   // Logo files only (no directory listing, nothing else from the project folder)
   app.use('/brand', (req, res, next) => (/^\/[\w.-]+\.png$/.test(req.path) ? next() : res.status(404).end()), express.static(BRAND_DIR(), { maxAge: '7d', index: false }));
 
-  app.get('/nobroker-swap.apk', (req, res) => {
+  app.get('/home-swap-home.apk', (req, res) => {
     const info = apkInfo();
     if (!info) return res.status(404).send('The app file is not available yet.');
     res.set('Cache-Control', 'no-cache');
-    res.download(APK_PATH(), 'NoBroker-Swap.apk', { headers: { 'Content-Type': 'application/vnd.android.package-archive' } });
+    res.download(APK_PATH(), 'Home-Swap-Home.apk', { headers: { 'Content-Type': 'application/vnd.android.package-archive' } });
   });
 
   app.get('/', async (req, res) => {
@@ -55,10 +55,10 @@ export function registerDownloadRoutes(app) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NoBroker Swap: download for Android</title>
+<title>Home-Swap-Home: download for Android</title>
 <meta name="description" content="Swap your rented home with someone moving the other way. No brokerage, no double rent, no vacant days. Download the Android app.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="NoBroker Swap: swap homes when you move cities">
+<meta property="og:title" content="Home-Swap-Home: swap homes when you move cities">
 <meta property="og:description" content="Match with someone moving the opposite way and swap rented homes. No brokerage, no double rent. Download the Android app.">
 <meta property="og:image" content="${esc(url)}/brand/logo-512.png">
 <meta name="theme-color" content="#0A0A0D">
@@ -137,7 +137,7 @@ export function registerDownloadRoutes(app) {
 </head>
 <body>
 <main class="wrap">
-  <div class="brand"><img src="/brand/logo-96.png" alt="NoBroker Swap logo"><span>NoBroker Swap</span></div>
+  <div class="brand"><img src="/brand/logo-96.png" alt="Home-Swap-Home logo"><span>Home-Swap-Home</span></div>
 
   <section class="hero">
     <div>
@@ -145,7 +145,7 @@ export function registerDownloadRoutes(app) {
       <p class="lead">Match with someone moving the opposite way, agree the terms in chat with AI help, and swap. No brokerage, no double rent, no vacant days for landlords.</p>
       <div class="cta">
         ${info ? `
-        <a class="btn" href="/nobroker-swap.apk" download>
+        <a class="btn" href="/home-swap-home.apk" download>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
           Download for Android
         </a>
@@ -160,7 +160,7 @@ export function registerDownloadRoutes(app) {
     <div class="side">
       <h2>Install in three steps</h2>
       <div class="steps">
-        <div class="step"><span class="num">1</span><div><strong>Open the downloaded file</strong><p>Tap NoBroker-Swap.apk in your notifications or Downloads.</p></div></div>
+        <div class="step"><span class="num">1</span><div><strong>Open the downloaded file</strong><p>Tap Home-Swap-Home.apk in your notifications or Downloads.</p></div></div>
         <div class="step"><span class="num">2</span><div><strong>Allow the install</strong><p>Android asks once to allow installs from your browser. Turn it on, then go back.</p></div></div>
         <div class="step"><span class="num">3</span><div><strong>Open the app and sign up</strong><p>Add your home, say where you are moving, and see your matches.</p></div></div>
       </div>
@@ -168,7 +168,7 @@ export function registerDownloadRoutes(app) {
   </section>
 
   <p class="fine">
-    A working prototype built for the NoBroker AI'Thon, for Android only. You may see a warning because the app is not from the Play Store.
+    A working prototype, for Android only. You may see a warning because the app is not from the Play Store.
     ${info ? `<br>Check your download: SHA-256 <code>${esc(info.sha)}</code>` : ''}
   </p>
 </main>

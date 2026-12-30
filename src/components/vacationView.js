@@ -27,7 +27,7 @@ export class VacationView {
         <p class="vacation-text">Swap homes for a few days, free. Stay in someone's home in Goa, Manali or Lisbon while they stay in yours, like Airbnb but without paying rent.</p>
         <ul class="vacation-points">
           <li>Short stays of a few days, in India and abroad</li>
-          <li>Only NoBroker-verified homes and hosts</li>
+          <li>Only Home-Swap-Home-verified homes and hosts</li>
           <li>Included in Swap Elite</li>
         </ul>
         <button type="button" class="secondary-pill-btn vacation-plans-btn">See Swap Elite</button>

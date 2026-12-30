@@ -6,10 +6,10 @@ import crypto from 'crypto';
 // is not loopback, so nothing on the Wi-Fi can use it. Production builds (the APK) sign in Java.
 function devRequestSigner(key) {
   return {
-    name: 'nb-dev-request-signer',
+    name: 'hsh-dev-request-signer',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/__nb_sign', (req, res) => {
+      server.middlewares.use('/__hsh_sign', (req, res) => {
         const ip = req.socket.remoteAddress || '';
         if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(ip) || req.method !== 'POST' || !key) {
           res.statusCode = 403;

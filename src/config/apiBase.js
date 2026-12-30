@@ -3,9 +3,9 @@
 
 export function getApiBase() {
   // 1. If running inside Android WebView with native bridge
-  if (typeof window !== 'undefined' && window.NoBrokerNative) {
+  if (typeof window !== 'undefined' && window.HomeSwapHomeNative) {
     try {
-      const url = window.NoBrokerNative.getSuggestedBackendUrl();
+      const url = window.HomeSwapHomeNative.getSuggestedBackendUrl();
       if (url) return url;
     } catch (e) {
       // fallback

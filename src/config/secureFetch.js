@@ -1,8 +1,8 @@
-// Signs every request to the NoBroker Swap backend and attaches the user's session token.
+// Signs every request to the Home-Swap-Home backend and attaches the user's session token.
 //
 // Signature: HMAC-SHA256(key, METHOD \n PATH?QUERY \n TIMESTAMP \n NONCE \n SHA256(BODY))
-// - In the Android app the key never leaves Java: NoBrokerNative.signRequest() returns the HMAC.
-// - In local development the Vite dev server (bound to 127.0.0.1 only) signs via /__nb_sign.
+// - In the Android app the key never leaves Java: HomeSwapHomeNative.signRequest() returns the HMAC.
+// - In local development the Vite dev server (bound to 127.0.0.1 only) signs via /__hsh_sign.
 // - Anywhere else requests go out unsigned and the backend refuses them.
 
 import { getApiBase } from './apiBase.js';
@@ -35,11 +35,11 @@ function nonce() {
 }
 
 async function sign(method, pathAndQuery, ts, n, bodyHash) {
-  if (window.NoBrokerNative && typeof window.NoBrokerNative.signRequest === 'function') {
-    return window.NoBrokerNative.signRequest(method, pathAndQuery, String(ts), n, bodyHash);
+  if (window.HomeSwapHomeNative && typeof window.HomeSwapHomeNative.signRequest === 'function') {
+    return window.HomeSwapHomeNative.signRequest(method, pathAndQuery, String(ts), n, bodyHash);
   }
   if (import.meta.env.DEV) {
-    const res = await nativeFetch('/__nb_sign', {
+    const res = await nativeFetch('/__hsh_sign', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ method, pathAndQuery, ts, nonce: n, bodyHash })
@@ -68,9 +68,9 @@ export function installSecureFetch() {
     const sig = await sign(method, u.pathname + u.search, ts, n, bodyHash);
     const headers = new Headers(init.headers || {});
     if (sig) {
-      headers.set('X-NB-Ts', String(ts));
-      headers.set('X-NB-Nonce', n);
-      headers.set('X-NB-Sig', sig);
+      headers.set('X-HSH-Ts', String(ts));
+      headers.set('X-HSH-Nonce', n);
+      headers.set('X-HSH-Sig', sig);
     }
     const token = getToken();
     if (token && !headers.has('Authorization')) headers.set('Authorization', `Bearer ${token}`);

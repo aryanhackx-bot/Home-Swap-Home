@@ -53,7 +53,7 @@ export class DatabaseManager {
       };
       const upd = this.db.prepare('UPDATE properties SET lat = ?, lng = ? WHERE id = ?');
       for (const [id, [lat, lng]] of Object.entries(coords)) upd.run(lat, lng, id);
-      // Not every listing has finished NoBroker verification
+      // Not every listing has finished Home-Swap-Home verification
       this.db.exec("UPDATE properties SET verified = 0 WHERE id IN ('pne-ban-105', 'mum-and-106', 'blr-whi-204', 'hyd-gac-302')");
     }
 
@@ -101,7 +101,7 @@ export class DatabaseManager {
 
     if (userCount > 0) return; // Already seeded
 
-    console.log(' Seeding diverse NoBroker properties and users into SQLite...');
+    console.log(' Seeding diverse demo properties and users into SQLite...');
 
     // 1. Seed Current User (Aditya Sharma, Koramangala Bangalore)
     this.db.prepare(`
@@ -121,8 +121,8 @@ export class DatabaseManager {
 
     // 2. Seed Aditya's Property
     const adityaPhotos = [
-      'https://images.nobroker.in/images/ff808181681cb78101681ce5bb8925be/ff808181681cb78101681ce5bb8925be_75956_503526_medium.jpg',
-      'https://images.nobroker.in/images/8a9fba82878d629e01878d9b405a1bc9/8a9fba82878d629e01878d9b405a1bc9_856972_575141_medium.jpg'
+      'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=900&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=900&auto=format&fit=crop&q=80'
     ];
     const adityaVibe = {
       petFriendly: true,
@@ -229,9 +229,9 @@ export class DatabaseManager {
           floor: '2nd Floor Garden View',
           society: 'Gulmohar Woods Gated Society',
           photos: [
-            'https://images.nobroker.in/images/8a9f8203751531ee017516bc6c191bb5/8a9f8203751531ee017516bc6c191bb5_14893_556697_large.jpg',
-            'https://images.nobroker.in/images/8a9f82e9715e7a1001715e9e93f7072d/8a9f82e9715e7a1001715e9e93f7072d_60130_387725_medium.jpg',
-            'https://images.nobroker.in/images/8a9f8503909cbe7201909cd1bceb04a8/8a9f8503909cbe7201909cd1bceb04a8_18649_494871_large.jpg'
+            'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=900&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=900&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1507089947368-19c1da9775ae?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome (Non-Veg OK)', parking: 'Covered Car Parking', landlordVibe: 'Chill Senior Advocate (visits once a year)' },
           furniture: ['Teakwood 5-Seater Sofa', 'Solid Wood 4-Seater Dining Set', 'Bosch 7kg Front-Load Washer', 'Queen Bed with Ortho Mattress'],
@@ -268,8 +268,8 @@ export class DatabaseManager {
           floor: '5th of 8 Floors',
           society: 'Silver Crest Grand Heights',
           photos: [
-            'https://images.nobroker.in/images/8a9f858b98b2203e0198b28f861f3392/8a9f858b98b2203e0198b28f861f3392_77937_623650_medium.jpg',
-            'https://images.nobroker.in/images/8a9f8a039071d42a019071ee746c077e/8a9f8a039071d42a019071ee746c077e_54760_475716_medium.jpg'
+            'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=900&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Covered Car Parking', landlordVibe: 'Cooperative tech mentor living in London' },
           furniture: ['Sony 55-inch Smart TV', 'Sectional Velvet Sofa', 'Storage Bed', 'Microwave Convection Oven'],
@@ -306,8 +306,8 @@ export class DatabaseManager {
           floor: '4th Floor',
           society: 'Ocean Breeze CHS',
           photos: [
-            'https://images.nobroker.in/images/8a9f825a7530e3eb0175350c34057fd7/8a9f825a7530e3eb0175350c34057fd7_72338_66115_medium.jpg',
-            'https://images.nobroker.in/images/8a9f825a759738a7017597d3dafc5427/8a9f825a759738a7017597d3dafc5427_97987_990721_medium.jpg'
+            'https://images.unsplash.com/photo-1536376072261-38c75010e6c9?w=900&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1540518614846-7eded433c457?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Open Society Parking', landlordVibe: 'Architect owner, totally hands-off' },
           furniture: ['Scandinavian Style Sofa', 'Bose Surround System', 'Italian Marble Dining Table'],
@@ -344,8 +344,8 @@ export class DatabaseManager {
           floor: '3rd of 6 Floors',
           society: 'Meera Nagar Garden CHS',
           photos: [
-            'https://images.nobroker.in/images/8aa9bb849fa3ff5a019fa5071be7738d/8aa9bb849fa3ff5a019fa5071be7738d_65532_293873_medium.jpg',
-            'https://images.nobroker.in/images/8a9f8c039058f05b0190594def1a422c/8a9f8c039058f05b0190594def1a422c_56832_810069_medium.jpg'
+            'https://images.unsplash.com/photo-1554995207-c18c203602cb?w=900&auto=format&fit=crop&q=80',
+            'https://images.unsplash.com/photo-1556911220-bff31c812dba?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Covered Car Parking', landlordVibe: 'Friendly retired doctor' },
           furniture: ['Solid Wood Dining Set', 'Recliner Sofa', 'King Bed with Mattress', 'Whirlpool Refrigerator'],
@@ -382,7 +382,7 @@ export class DatabaseManager {
           floor: '2nd Floor Independent',
           society: 'Indiranagar Palm Enclave',
           photos: [
-            'https://images.nobroker.in/images/8a9f8843923c2a1701923c7dd6af215f/8a9f8843923c2a1701923c7dd6af215f_73501_464477_medium.jpg'
+            'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Dedicated Covered Car Parking', landlordVibe: 'Zero intrusion, automated payments' },
           furniture: ['L-Shape Fabric Sofa', 'Workstation Desk', 'Bosch Dishwasher', 'Teak Bed'],
@@ -419,7 +419,7 @@ export class DatabaseManager {
           floor: '3rd of 4 Floors (Lift available)',
           society: 'Lotus Residency HSR',
           photos: [
-            'https://images.nobroker.in/images/8a9f9379738fe4120173904b437c2a2a/8a9f9379738fe4120173904b437c2a2a_94680_798770_medium.jpg'
+            'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Covered Car + Bike Parking', landlordVibe: 'Super supportive owner' },
           furniture: ['Sheesham Dining Table', 'Comfortable 3-Seater Sofa', 'Double Bed', 'Inverter Battery'],
@@ -456,7 +456,7 @@ export class DatabaseManager {
           floor: '4th of 7 Floors',
           society: 'Sudhir Mandke Affinity',
           photos: [
-            'https://images.nobroker.in/images/8a9f95827d1e8c01017d1edf18de2a0e/8a9f95827d1e8c01017d1edf18de2a0e_50811_940244_medium.jpg'
+            'https://images.unsplash.com/photo-1560185127-6ed189bf02f4?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Covered Car Parking', landlordVibe: 'Tech founder owner living in Singapore' },
           furniture: ['Leatherette Sofa', 'Smart TV 50-inch', 'Modular Wardrobes', 'Microwave'],
@@ -493,7 +493,7 @@ export class DatabaseManager {
           floor: '9th Floor Scenic',
           society: 'Popular Heights Baner',
           photos: [
-            'https://images.nobroker.in/images/8a9f8c039058f05b0190594def1a422c/8a9f8c039058f05b0190594def1a422c_56832_810069_medium.jpg'
+            'https://images.unsplash.com/photo-1556911220-bff31c812dba?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: '2 Covered Car Parks', landlordVibe: 'Warm and cordial doctor owner' },
           furniture: ['Italian Leather 6-Seater Sofa', 'King Beds in all rooms', 'Samsung Double Door Refrigerator'],
@@ -530,7 +530,7 @@ export class DatabaseManager {
           floor: '6th Floor City View',
           society: 'Emerald Apartments Andheri',
           photos: [
-            'https://images.nobroker.in/images/8a9f8b859675a80a019675b214ee0318/8a9f8b859675a80a019675b214ee0318_69712_450980_medium.jpg'
+            'https://images.unsplash.com/photo-1560185893-a55cbc8c57e8?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: '1 Dedicated Car Park', landlordVibe: 'Producer living in London' },
           furniture: ['Contemporary Velvet Sofa', 'Study Table Pod', 'Fully Equipped Kitchen'],
@@ -567,7 +567,7 @@ export class DatabaseManager {
           floor: '14th Floor Lake Breeze',
           society: 'Sai Shraddha Heights Powai',
           photos: [
-            'https://images.nobroker.in/images/8a9fb2827af72030017af76153c01ff2/8a9fb2827af72030017af76153c01ff2_74747_214552_medium.jpg'
+            'https://images.unsplash.com/photo-1560440021-33f9b867899d?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Covered Car Park', landlordVibe: 'Retired banker, courteous and peaceful' },
           furniture: ['Solid Wood Study Desk', 'Recliner Sofa Set', 'LG 7kg Washing Machine'],
@@ -604,7 +604,7 @@ export class DatabaseManager {
           floor: '3rd of 5 Floors',
           society: 'Neralu Nelaya Bellandur',
           photos: [
-            'https://images.nobroker.in/images/8aa9a70fa043a3f301a0466cd3e70e8c/8aa9a70fa043a3f301a0466cd3e70e8c_98384_617212_medium.jpg'
+            'https://images.unsplash.com/photo-1560448204-603b3fc33ddc?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Covered Car Parking (EV Ready)', landlordVibe: 'Super easygoing NRI owner' },
           furniture: ['4-Seater Teak Dining Table', 'Comfortable Sectional Sofa', 'Double Bed Ortho'],
@@ -641,7 +641,7 @@ export class DatabaseManager {
           floor: '7th Floor Metro View',
           society: 'Prestige Boulevard Whitefield',
           photos: [
-            'https://images.nobroker.in/images/ff8081816575843f01657bb6f81c2839/ff8081816575843f01657bb6f81c2839_92154_medium.jpg'
+            'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: '1 Covered Car Park', landlordVibe: 'Senior manager at TCS' },
           furniture: ['Sofa Set 5-Seater', 'Dining Table with Chairs', 'Queen Size Bed', 'Washing Machine'],
@@ -678,7 +678,7 @@ export class DatabaseManager {
           floor: '18th Floor Panoramic View',
           society: 'My Home Bhooja Towers',
           photos: [
-            'https://images.nobroker.in/images/8aa9b81f9f82bc50019f834d555a4a57/8aa9b81f9f82bc50019f834d555a4a57_72712_577400_medium.jpg'
+            'https://images.unsplash.com/photo-1564078516393-cf04bd966897?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Covered Car Parking', landlordVibe: 'Silicon Valley NRI, 100% digital NOC' },
           furniture: ['Italian Leather Sofa', 'Teak Wood Dining', 'Samsung 65-inch OLED', 'Work Pod Desk'],
@@ -715,7 +715,7 @@ export class DatabaseManager {
           floor: '12th Floor',
           society: 'Prestige High Fields',
           photos: [
-            'https://images.nobroker.in/images/8aa9bc77a09df9b601a09e4bb36d2062/8aa9bc77a09df9b601a09e4bb36d2062_39601_226917_medium.jpg'
+            'https://images.unsplash.com/photo-1565182999561-18d7dc61c393?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: '2 Covered Car Parks', landlordVibe: 'Senior partner at law firm' },
           furniture: ['Sheesham Dining 6-Seater', 'King Size Ortho Beds', 'LG Front Load Washer'],
@@ -752,7 +752,7 @@ export class DatabaseManager {
           floor: '8th Floor Central Park View',
           society: 'DLF Westend Heights',
           photos: [
-            'https://images.nobroker.in/images/8a9fba82878d629e01878d9b405a1bc9/8a9fba82878d629e01878d9b405a1bc9_856972_575141_medium.jpg'
+            'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=900&auto=format&fit=crop&q=80'
           ],
           vibe: { petFriendly: true, foodPreference: 'All Welcome', parking: 'Covered Stilt Parking', landlordVibe: 'Senior Google Director, very courteous' },
           furniture: ['Minimalist Leather Sofa', 'Standing Desk & Herman Miller Chair', 'Double Door Refrigerator'],
