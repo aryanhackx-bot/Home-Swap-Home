@@ -1,240 +1,314 @@
-// My Profile View (My House + Key-Value Preferences Form + NLP Plus Dialog)
+// My Profile: who I am and verification, my home and photos, how my card is laid out,
+// what I am looking for, and NoBroker services (formerly the Services tab).
 
-import { NlpDialogModal } from './nlpDialogModal.js';
+import { SwapDnaPanel } from './swapDnaPanel.js';
+import { CardDeck, swapRoleLabel } from './cardDeck.js';
+import { photoLimits, CARD_SECTIONS, normalizeSectionOrder, formatDate } from '../engine/listingRules.js';
+import { getApiBase } from '../config/apiBase.js';
+import { planName } from './subscriptionSheet.js';
+import { ShareListingSheet } from './shareListing.js';
+import { shrinkImage, friendlyError } from '../engine/imageTools.js';
+
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+
+const SERVICES = [
+  { id: 'noc', title: 'Landlord NOC draft', text: 'A tri-party NOC your landlord can e-sign, so the lease moves to your swap partner with no vacant days.', action: 'Open in NoBroker app' },
+  { id: 'movers', title: 'Packers & movers', text: 'Verified movers for the items you are not swapping, with a swapper discount.', action: 'Open in NoBroker app' },
+  { id: 'escrow', title: 'Rent & deposit escrow', text: 'Hold both deposits safely until keys change hands on move-in day.', action: 'Open in NoBroker app' },
+];
+
+/**
+ * Opens the NoBroker app when installed (Android bridge), otherwise nobroker.in
+ */
+export function openNoBrokerApp(section = '') {
+  if (window.NoBrokerNative && typeof window.NoBrokerNative.openNoBrokerApp === 'function') {
+    window.NoBrokerNative.openNoBrokerApp(section);
+    return;
+  }
+  window.open('https://www.nobroker.in/', '_blank', 'noopener');
+}
 
 export class MyProfileView {
-  constructor(database, onPreferencesUpdated) {
+  constructor(database, { onPreferencesUpdated = () => {}, onVerify = () => {}, onSubscribe = () => {} } = {}) {
     this.db = database;
     this.onPreferencesUpdated = onPreferencesUpdated;
-    this.isHouseExpanded = false;
+    this.onVerify = onVerify;
+    this.onSubscribe = onSubscribe;
+    this.error = '';
+    this.otps = [];
   }
 
   renderTo(containerEl) {
     this.container = containerEl;
     this.render();
+    this.loadOtps();
+  }
+
+  // Swap confirmation codes: shown here, exchanged with the partner, valid for 5 minutes
+  async loadOtps() {
+    clearInterval(this.otpTimer);
+    clearInterval(this.otpPoll);
+    const userId = this.db.currentUser.id;
+    const tick = async () => {
+      if (!this.container || !this.container.querySelector('.profile-page')) {
+        clearInterval(this.otpTimer);
+        clearInterval(this.otpPoll);
+        return;
+      }
+      try {
+        const res = await fetch(`${getApiBase()}/api/users/${encodeURIComponent(userId)}/otps`);
+        const data = await res.json();
+        this.otps = data.otps || [];
+      } catch {
+        this.otps = [];
+      }
+      this.renderOtps();
+    };
+    await tick();
+    this.otpTimer = setInterval(() => {
+      this.otps = this.otps.filter(o => o.expiresMs > Date.now());
+      this.renderOtps();
+    }, 1000);
+    this.otpPoll = setInterval(tick, 5000);
+  }
+
+  renderOtps() {
+    const box = this.container && this.container.querySelector('#profile-otps');
+    if (!box) return;
+    box.hidden = this.otps.length === 0;
+    box.innerHTML = this.otps.map(o => {
+      const left = Math.max(0, Math.round((o.expiresMs - Date.now()) / 1000));
+      return `
+        <div class="otp-card">
+          <div class="otp-label">Swap confirmation code for ${esc(o.partnerName || 'your partner')}</div>
+          <div class="otp-code" aria-label="Code ${o.code.split('').join(' ')}">${o.code}</div>
+          <div class="otp-expiry">Share it with ${esc((o.partnerName || 'them').split(' ')[0])} on a call or in person. Expires in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</div>
+        </div>`;
+    }).join('');
+  }
+
+  saveToServer(patch) {
+    const id = this.db.currentUser.id;
+    if (!id) return;
+    fetch(`${getApiBase()}/api/users/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch)
+    }).catch(() => {});
   }
 
   render() {
     const user = this.db.currentUser;
-    const has = user.userHas;
-    const wants = user.userWants;
+    const has = user.userHas || {};
+    const wants = user.userWants || {};
+    const photos = has.photos || [];
+    const lim = photoLimits(has.bhk);
+    const order = normalizeSectionOrder(has.sectionOrder);
+    const labelFor = (key) => CARD_SECTIONS.find(s => s.key === key).label;
+
+    const wantRows = [
+      ['Moving to', wants.pinLabel ? `${wants.pinLabel}${wants.targetCity ? `, ${wants.targetCity}` : ''}` : wants.targetCity],
+      ['Search area', wants.pin ? `Within ${wants.radiusKm} km of your pin` : ''],
+      ['Budget', wants.maxRent ? `Up to ${inr(wants.maxRent)}/month` : ''],
+      ['Configuration', wants.bhk],
+      ['Move-in', wants.moveInDate ? formatDate(wants.moveInDate) : ''],
+      ['Also wants', [wants.petFriendly && 'Pets allowed', wants.parkingNeeded && 'Car parking', wants.foodPreference, wants.furnishing, wants.noiseLevel && 'Quiet for WFH'].filter(Boolean).join(', ')]
+    ].filter(([, v]) => v);
 
     this.container.innerHTML = `
-      <div class="my-profile-container">
-        
-        <!-- User Top Banner -->
-        <div class="profile-user-header">
-          <img src="${user.avatar}" alt="${user.name}" class="profile-user-avatar" />
-          <div style="flex:1;">
-            <div style="display:flex; align-items:center; gap:6px;">
-              <span class="profile-user-name">${user.name}</span>
-              <span class="profile-verified-badge">✓ Verified</span>
-            </div>
-            <div class="profile-user-role">${user.role}</div>
-            <div style="font-size:12px; color:#64748b; margin-top:2px;">📍 ${has.locality}, ${has.city}</div>
+      <div class="profile-page">
+        <section class="profile-hero">
+          ${user.avatar ? `<img src="${esc(user.avatar)}" alt="" class="profile-avatar" />` : `<div class="profile-avatar initials">${esc((user.name || '?').slice(0, 1))}</div>`}
+          <div class="profile-hero-text">
+            <div class="profile-name">${esc(user.name)}</div>
+            <div class="swap-role-badge ${user.swapRole === 'owner' ? 'owner' : ''}">${swapRoleLabel(user.swapRole)}</div>
+            <div class="profile-contact">${[user.phone, user.email].filter(Boolean).map(esc).join(' · ')}</div>
           </div>
-        </div>
+        </section>
 
-        <!-- SECTION 1: MY LISTED HOUSE -->
-        <div class="profile-card-section">
-          <div class="profile-section-header">
-            <div class="profile-section-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--nb-teal)" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-              My Listed House (What I Have)
-            </div>
-            <span class="profile-status-pill">Active on Swap</span>
+        <section class="profile-verify ${user.verified ? 'is-verified' : ''}">
+          <div>
+            <div class="profile-verify-title">${user.verified ? 'NoBroker verified' : 'Not verified yet'}</div>
+            <div class="profile-verify-text">${user.verified
+              ? `Aadhaar eKYC and ${esc(user.kyc?.documentType || 'property document')} checked.`
+              : 'Verify with Aadhaar eKYC and a property document to get the green badge on your card.'}</div>
           </div>
+          ${user.verified ? '' : '<button class="primary-pill-btn small" id="profile-verify-btn">Verify now</button>'}
+        </section>
 
-          <!-- House Quick Summary Card -->
-          <div class="my-house-preview-card">
-            <div class="house-preview-img-box">
-              <img src="${has.photos[0]}" alt="${has.title}" class="house-preview-img" />
-              <div class="house-preview-rent-badge">₹${has.rent.toLocaleString('en-IN')}/mo</div>
-            </div>
+        <div id="profile-otps" hidden></div>
 
-            <div class="house-preview-info">
-              <div class="house-preview-title">${has.title}</div>
-              <div class="house-preview-sub">
-                ${has.locality}, ${has.city} • ${has.bhk} • ${has.sqft} sq.ft
-              </div>
-
-              <!-- BOOST MY VISIBILITY BUTTON (Now placed in My House as requested) -->
-              <button class="boost-visibility-btn" id="btn-boost-visibility" title="Promote your listing across Pune and Mumbai swappers">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                Boost My Listing Visibility ⚡
-              </button>
-            </div>
+        <section class="profile-plan">
+          <div>
+            <div class="profile-plan-label">Your plan</div>
+            <div class="profile-plan-name">${planName(user.plan)}</div>
           </div>
+          <button class="primary-pill-btn small" id="profile-subscribe-btn">${user.plan && user.plan !== 'free' ? 'Manage plan' : 'Upgrade'}</button>
+        </section>
 
-          <!-- Expandable House Details Section -->
-          ${this.isHouseExpanded ? `
-            <div class="house-expanded-details">
-              <div class="expanded-form-grid">
-                <div class="form-kv-item">
-                  <span class="form-kv-key">Society Name</span>
-                  <span class="form-kv-val">${has.societyName}</span>
+        ${user.listingStatus && user.listingStatus !== 'active' ? `<div class="status-note">Your listing is hidden from Explore because you are ${user.listingStatus === 'swapped' ? 'swapped' : 'moving'}. Your account and chats stay.</div>` : ''}
+
+        ${user.listingStatus === 'active' || !user.listingStatus ? `
+        <section class="profile-share">
+          <div>
+            <div class="profile-share-title">Find your swap faster</div>
+            <div class="profile-share-text">Share your listing on WhatsApp or social media. People who want it join NoBroker Swap and verify with NB Trust to swap.</div>
+          </div>
+          <button class="primary-pill-btn small" id="profile-share-btn">Share listing</button>
+        </section>` : ''}
+
+        <section class="profile-block">
+          <div class="profile-block-head">
+            <h3>My home</h3>
+            <button class="text-btn" id="profile-preview-btn">Preview my card</button>
+          </div>
+          <div class="profile-photo-strip">
+            ${photos.map((p, i) => `
+              <div class="profile-photo">
+                <img src="${esc(p.url)}" alt="Home photo ${i + 1}" />
+                ${photos.length > lim.min ? `<button class="photo-remove" data-remove-photo="${i}" aria-label="Remove photo ${i + 1}">&times;</button>` : ''}
+              </div>`).join('')}
+            ${photos.length < lim.max ? `
+              <label class="profile-photo add">
+                <span>+ Add</span>
+                <input type="file" id="profile-photo-input" accept="image/*" multiple hidden />
+              </label>` : ''}
+          </div>
+          <div class="form-hint">${photos.length} of ${lim.max} photos · at least ${lim.min} needed</div>
+          <div class="profile-home-title">${esc(has.title)}</div>
+          <div class="profile-home-sub">${esc(has.locality)}, ${esc(has.city)} · ${esc(has.bhk)} · ${esc(has.furnishing || '')} · ${inr(has.rent)}/month</div>
+          ${has.description ? `<p class="card-paragraph">${esc(has.description)}</p>` : ''}
+        </section>
+
+        <section class="profile-block">
+          <div class="profile-block-head"><h3>Card layout</h3></div>
+          <div class="form-hint">Photos always stay at the top. Choose the order of everything below them.</div>
+          <ol class="section-order-list">
+            ${order.map((key, i) => `
+              <li class="section-order-row">
+                <span class="section-order-num">${i + 1}</span>
+                <span class="section-order-label">${labelFor(key)}</span>
+                <button class="order-btn" data-move="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move ${labelFor(key)} up">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+                </button>
+                <button class="order-btn" data-move="${i}" data-dir="1" ${i === order.length - 1 ? 'disabled' : ''} aria-label="Move ${labelFor(key)} down">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </li>`).join('')}
+          </ol>
+        </section>
+
+        <section class="profile-block">
+          <div class="profile-block-head">
+            <h3>What I'm looking for</h3>
+            <button class="text-btn" id="profile-edit-wants">Edit</button>
+          </div>
+          <dl class="profile-wants">
+            ${wantRows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}
+          </dl>
+        </section>
+
+        <section class="profile-block">
+          <div class="profile-block-head"><h3>Services</h3></div>
+          <div class="service-list">
+            ${SERVICES.map(s => `
+              <div class="service-row">
+                <div class="service-text">
+                  <div class="service-title">${s.title}</div>
+                  <div class="service-desc">${s.text}</div>
                 </div>
-                <div class="form-kv-item">
-                  <span class="form-kv-key">Floor & Elevators</span>
-                  <span class="form-kv-val">${has.floor}</span>
-                </div>
-                <div class="form-kv-item">
-                  <span class="form-kv-key">Security Deposit</span>
-                  <span class="form-kv-val">₹${has.deposit.toLocaleString('en-IN')} (Transferable)</span>
-                </div>
-                <div class="form-kv-item">
-                  <span class="form-kv-key">Landlord Agreement</span>
-                  <span class="form-kv-val" style="color:var(--nb-teal-dark); font-weight:700;">✓ Tri-Party NOC Pre-Approved</span>
-                </div>
-              </div>
-
-              <div style="font-size:12px; color:#475569; margin-top:8px;">
-                <strong>🛋️ Furniture Offered to Swap Counterpart:</strong>
-                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;">
-                  ${has.furnitureToSwap.map(f => `<span class="furniture-pill" style="font-size:11px;">${f}</span>`).join('')}
-                </div>
-              </div>
-            </div>
-          ` : ''}
-
-          <!-- Show More / Show Less Button -->
-          <button class="show-more-toggle-btn" id="btn-toggle-house-details">
-            ${this.isHouseExpanded ? 'Show Less Details ▴' : 'Show Complete House Details ▾'}
-          </button>
-        </div>
-
-        <!-- SECTION 2: MY SWAP PREFERENCES (FORM FORMAT + PLUS NLP BUTTON) -->
-        <div class="profile-card-section">
-          <div class="profile-section-header">
-            <div class="profile-section-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--nb-red)" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              My Swap Preferences
-            </div>
-
-            <!-- Small Plus Button to open NLP Dialog with Frosted Glass -->
-            <button class="add-pref-plus-btn" id="btn-add-pref-plus" title="Add extra requirement in plain English">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span>Add in English</span>
-            </button>
+                <button class="secondary-pill-btn small" data-service="${s.id}">${s.action}</button>
+              </div>`).join('')}
           </div>
+        </section>
 
-          <div style="font-size:12px; color:#64748b; margin-bottom:12px;">
-            These structured key-value parameters guide the bilateral ML engine. Tap <strong>+</strong> to add any preference in natural language.
-          </div>
-
-          <!-- CLEAN KEY-VALUE FORM FORMAT (Replacing cramped green tiles) -->
-          <div class="preferences-form-table">
-            <div class="pref-form-row">
-              <span class="pref-form-label">Target Relocation City</span>
-              <span class="pref-form-value highlight-teal">📍 ${wants.targetCity}</span>
-            </div>
-
-            <div class="pref-form-row">
-              <span class="pref-form-label">Preferred Localities</span>
-              <span class="pref-form-value">${(wants.preferredLocalities || []).join(', ')}</span>
-            </div>
-
-            <div class="pref-form-row">
-              <span class="pref-form-label">Configuration</span>
-              <span class="pref-form-value">🏠 ${wants.bhk} (${wants.furnishing})</span>
-            </div>
-
-            <div class="pref-form-row">
-              <span class="pref-form-label">Monthly Rent Budget</span>
-              <span class="pref-form-value highlight-red">💰 Up to ₹${wants.maxRent.toLocaleString('en-IN')} / month</span>
-            </div>
-
-            <div class="pref-form-row">
-              <span class="pref-form-label">Target Move-in Date</span>
-              <span class="pref-form-value">📅 ${wants.moveInDate || 'November 1, 2026'}</span>
-            </div>
-
-            <div class="pref-form-row">
-              <span class="pref-form-label">Pet Friendliness</span>
-              <span class="pref-form-value">${wants.petFriendly ? '🐕 Must Allow Pets (Dogs OK)' : 'Flexible'}</span>
-            </div>
-
-            <div class="pref-form-row">
-              <span class="pref-form-label">Food Habit Preference</span>
-              <span class="pref-form-value">🥗 ${wants.foodPreference}</span>
-            </div>
-
-            <div class="pref-form-row">
-              <span class="pref-form-label">Parking Requirement</span>
-              <span class="pref-form-value">🚗 ${wants.parkingNeeded}</span>
-            </div>
-
-            <div class="pref-form-row">
-              <span class="pref-form-label">Furniture Swap Willingness</span>
-              <span class="pref-form-value">${wants.willingToSwapFurniture ? '🛋️ Yes (Willing to exchange)' : 'No'}</span>
-            </div>
-
-            <!-- Custom Criteria added via NLP -->
-            ${(wants.customCriteria || []).map((crit, idx) => `
-              <div class="pref-form-row custom-nlp-row">
-                <span class="pref-form-label">✨ Custom Requirement #${idx + 1}</span>
-                <span class="pref-form-value nlp-value-text">
-                  ${crit}
-                  <span class="remove-crit-x" data-crit-idx="${idx}" title="Remove">×</span>
-                </span>
-              </div>
-            `).join('')}
-          </div>
-
-        </div>
-
+        <div class="onb-error" role="alert" ${this.error ? '' : 'hidden'}>${esc(this.error)}</div>
       </div>
     `;
-
-    this.attachEvents();
+    this.bind();
   }
 
-  attachEvents() {
-    const toggleHouseBtn = this.container.querySelector('#btn-toggle-house-details');
-    const boostBtn = this.container.querySelector('#btn-boost-visibility');
-    const plusBtn = this.container.querySelector('#btn-add-pref-plus');
-    const removeBtns = this.container.querySelectorAll('.remove-crit-x');
+  bind() {
+    const $ = (s) => this.container.querySelector(s);
+    const has = this.db.currentUser.userHas;
 
-    // Toggle House Details (Show More / Show Less)
-    if (toggleHouseBtn) {
-      toggleHouseBtn.addEventListener('click', () => {
-        this.isHouseExpanded = !this.isHouseExpanded;
+    const verify = $('#profile-verify-btn');
+    if (verify) verify.addEventListener('click', () => this.onVerify());
+
+    $('#profile-preview-btn').addEventListener('click', () => this.previewCard());
+    $('#profile-subscribe-btn').addEventListener('click', () => this.onSubscribe());
+    const shareBtn = $('#profile-share-btn');
+    if (shareBtn) shareBtn.addEventListener('click', () => new ShareListingSheet(this.db).show());
+    $('#profile-edit-wants').addEventListener('click', () => {
+      new SwapDnaPanel(this.db, (wants) => {
+        this.onPreferencesUpdated(wants);
         this.render();
-      });
-    }
+      }).show();
+    });
 
-    // Boost Listing Visibility button
-    if (boostBtn) {
-      boostBtn.addEventListener('click', () => {
-        boostBtn.style.transform = 'scale(1.05)';
-        setTimeout(() => { boostBtn.style.transform = 'none'; }, 250);
-        alert("⚡ Visibility Boosted!\nYour Koramangala flat has been prioritized at the top of the swap queue for 16 verified candidates in Pune looking for Bangalore.");
-      });
-    }
+    this.container.querySelectorAll('[data-move]').forEach(btn => btn.addEventListener('click', () => {
+      const order = normalizeSectionOrder(has.sectionOrder);
+      const i = Number(btn.dataset.move);
+      const j = i + Number(btn.dataset.dir);
+      [order[i], order[j]] = [order[j], order[i]];
+      has.sectionOrder = order;
+      this.saveToServer({ sectionOrder: order });
+      this.render();
+    }));
 
-    // Plus button to open frosted NLP dialog with subtle red glow
-    if (plusBtn) {
-      plusBtn.addEventListener('click', () => {
-        const nlpModal = new NlpDialogModal(this.db, (addedText, updatedPayload) => {
-          this.render();
-          if (this.onPreferencesUpdated) {
-            this.onPreferencesUpdated(updatedPayload);
-          }
-        });
-        nlpModal.show();
-      });
-    }
-
-    // Remove custom criteria
-    removeBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const idx = parseInt(e.target.dataset.critIdx, 10);
-        this.db.currentUser.userWants.customCriteria.splice(idx, 1);
+    const photoInput = $('#profile-photo-input');
+    if (photoInput) photoInput.addEventListener('change', () => {
+      const lim = photoLimits(has.bhk);
+      const files = [...photoInput.files].filter(f => f.type.startsWith('image/'));
+      const room = lim.max - has.photos.length;
+      this.error = files.length > room ? `Only ${lim.max} photos are allowed for a ${has.bhk}.` : '';
+      Promise.all(files.slice(0, room).map(async original => {
+        const f = await shrinkImage(original);
+        const res = await fetch(`${getApiBase()}/api/uploads`, { method: 'POST', headers: { 'Content-Type': f.type }, body: f });
+        const data = await res.json();
+        if (!data.success) throw new Error('upload failed');
+        has.photos.push({ url: `${getApiBase()}${data.url}`, path: data.url, source: 'upload' });
+      })).catch((e) => { this.error = friendlyError(e, 'Some photos could not be uploaded. Try again.'); }).finally(() => {
+        this.saveToServer({ photos: has.photos.map(p => p.path || p.url.replace(getApiBase(), '')) });
         this.render();
-        if (this.onPreferencesUpdated) {
-          this.onPreferencesUpdated(this.db.currentUser.userWants);
-        }
       });
     });
+    this.container.querySelectorAll('[data-remove-photo]').forEach(btn => btn.addEventListener('click', () => {
+      has.photos.splice(Number(btn.dataset.removePhoto), 1);
+      this.saveToServer({ photos: has.photos.map(p => p.path || p.url.replace(getApiBase(), '')) });
+      this.render();
+    }));
+
+    this.container.querySelectorAll('[data-service]').forEach(btn => btn.addEventListener('click', () => openNoBrokerApp(btn.dataset.service)));
+  }
+
+  /**
+   * Shows my own card exactly as other swappers see it
+   */
+  previewCard() {
+    const user = this.db.currentUser;
+    const has = user.userHas;
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-backdrop card-preview-backdrop';
+    overlay.innerHTML = `
+      <div class="card-preview-frame">
+        <div class="card-preview-head">
+          <span>How others see your card</span>
+          <button class="chat-close-btn" aria-label="Close preview"></button>
+        </div>
+        <div class="deck-wrapper card-preview-deck"></div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.querySelector('.chat-close-btn').addEventListener('click', close);
+    const self = {
+      id: 'self-preview',
+      userHas: { ...has, photos: (has.photos || []).map(p => p.url), verified: user.verified ? 1 : 0 },
+      tenant: { name: user.name, avatar: user.avatar, swapRole: user.swapRole, relocationReason: user.userWants?.targetCity ? `Relocating from ${has.city} to ${user.userWants.targetCity}` : '' },
+      matchResult: { requirements: [], theirRequirements: [], whyMatch: 'This is a preview. Swappers see which of their requirements your home meets here.' }
+    };
+    const deck = new CardDeck(overlay.querySelector('.card-preview-deck'), { renderEmpty: close });
+    deck.setCards([self]);
   }
 }

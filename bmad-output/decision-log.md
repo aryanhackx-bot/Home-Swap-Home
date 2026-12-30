@@ -1,0 +1,6 @@
+## Research: NoBroker Swap market and competition — 2026-09-19
+- Mode: Create
+- Types: Market, Competitive
+- Key finding: 21.7M rented households and 82% job-switch intent, with no relocation swap product in India; each swap saves a tenant about ₹70,000.
+- Report: bmad-output/research-report.md
+- Next skill: pptx (pitch deck), using the projections in Appendix A

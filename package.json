@@ -9,9 +9,15 @@
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "vite": "^6.0.0"
   },
   "dependencies": {
-    "canvas-confetti": "^1.9.4"
+    "@google/genai": "^2.23.0",
+    "canvas-confetti": "^1.9.4",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4"
   }
 }

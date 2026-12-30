@@ -33,7 +33,9 @@
   display: flex;
   flex-direction: column;
   cursor: grab;
-  touch-action: pan-y;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, box-shadow 0.35s ease;
   will-change: transform, opacity;
   user-select: none;
@@ -338,6 +340,7 @@
 /* Scrollable Card Body Details (Hinge Prompt Sections) */
 .card-details {
   flex: 1;
+  touch-action: pan-y; /* Vertical scroll stays native; horizontal drags reach the swipe handler */
   padding: 16px 18px 80px 18px; /* Bottom padding so content isn't blocked by floating buttons */
   overflow-y: auto;
   display: flex;
@@ -591,4 +594,363 @@
 .empty-refresh-btn:hover {
   background: var(--nb-red-dark);
   transform: translateY(-2px);
+}
+
+/* Requirement checklist (ticks only; match scores stay internal) */
+.req-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.req-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.req-check-row + .req-check-row {
+  border-top: 1px solid #f1f5f9;
+}
+
+.req-check-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: -1px;
+}
+
+.req-check-row.is-met .req-check-icon {
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.req-check-row.is-unmet {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.req-check-row.is-unmet .req-check-icon {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+.req-empty {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.rent-delta-badge.over {
+  background: #fff4e5;
+  color: #9a4b00;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Deck v2: one scrolling card, nav bleeds over the text ---------- */
+.deck-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px 6px;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 440px;
+}
+
+.deck-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.deck-tool-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.deck-tool-btn.super {
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.deck-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.deck-wrapper {
+  padding: 0 10px;
+  align-items: stretch;
+}
+
+.card-stack {
+  max-width: 440px;
+}
+
+.swap-card {
+  display: block;
+  touch-action: pan-y;
+  border-radius: 22px 22px 0 0;
+  border-bottom: none;
+}
+
+.card-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.card-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.swap-card .card-media {
+  height: min(56vh, 440px);
+  touch-action: pan-y;
+}
+
+.swap-card .card-details {
+  flex: none;
+  overflow: visible;
+  padding: 16px 18px 104px;
+  touch-action: pan-y;
+}
+
+.carousel-touch-left,
+.carousel-touch-right {
+  width: 40%;
+}
+
+.card-info-btn {
+  position: absolute;
+  top: 22px;
+  right: 12px;
+  z-index: 30;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: rgba(15, 23, 42, 0.55);
+  color: #cbd5e1;
+  backdrop-filter: blur(6px);
+}
+
+.card-info-btn.is-verified {
+  background: rgba(15, 23, 42, 0.72);
+  color: #5eead4;
+  box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.55);
+}
+
+.card-info-pop {
+  position: absolute;
+  top: 64px;
+  left: 12px;
+  right: 12px;
+  z-index: 60;
+  max-height: calc(100% - 140px);
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-info-pop[hidden] {
+  display: none;
+}
+
+.info-pop-status {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #475569;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.info-pop-status.is-verified {
+  color: #0f766e;
+  background: #ecfdf5;
+}
+
+.info-pop-why {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.info-pop-label {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.card-facts {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.card-paragraph {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.card-paragraph.muted {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.info-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+.tenant-avatar.initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e2e8f0;
+  color: #334155;
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.swap-role-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f766e;
+  background: #ecfdf5;
+  border-radius: 9999px;
+  padding: 2px 8px;
+  margin: 2px 0;
+}
+
+.swap-role-badge.owner {
+  color: #9a3412;
+  background: #fff7ed;
+}
+
+.tenant-reason {
+  font-size: 12px;
+  color: #475569;
+  margin-top: 4px;
+}
+
+/* Empty / radius prompt */
+.deck-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 24px;
+}
+
+.deck-empty-title {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.deck-empty-text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #475569;
+  max-width: 300px;
+}
+
+.deck-empty-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.primary-pill-btn {
+  min-height: 48px;
+  border: none;
+  border-radius: 14px;
+  background: var(--nb-red);
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondary-pill-btn {
+  min-height: 44px;
+  border-radius: 14px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
