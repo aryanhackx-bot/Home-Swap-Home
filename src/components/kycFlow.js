@@ -57,7 +57,7 @@ export class KycFlow {
             <label class="form-label" for="kyc-aadhaar">Aadhaar number</label>
             <input class="form-input" id="kyc-aadhaar" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="12-digit Aadhaar number" value="${this.aadhaar}" />
           </div>
-          <label class="kyc-consent"><input type="checkbox" id="kyc-consent" /> I agree to share my Aadhaar details with NoBroker for identity verification (eKYC).</label>`;
+          <label class="kyc-consent"><input type="checkbox" id="kyc-consent" /> I agree to share my Aadhaar details with Home-Swap-Home for identity verification (eKYC).</label>`;
       case 'otp':
         return `
           <p class="kyc-lead">Enter the 6-digit OTP sent to the mobile number linked to Aadhaar ending ${this.aadhaar.slice(-4)}.</p>
@@ -82,7 +82,7 @@ export class KycFlow {
           <div class="kyc-done">
             <div class="kyc-done-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
             <div class="kyc-done-title">Your profile is verified</div>
-            <p class="kyc-lead">Your card now shows the green NoBroker verified badge to other swappers.</p>
+            <p class="kyc-lead">Your card now shows the green Home-Swap-Home verified badge to other swappers.</p>
           </div>`;
     }
   }

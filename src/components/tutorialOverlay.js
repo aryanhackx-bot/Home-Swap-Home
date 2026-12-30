@@ -2,7 +2,7 @@
 // Tap anywhere to advance; dots show progress; Skip (top right) is offered only on the first step.
 // Every arrow is anchored to the live element it explains.
 
-const STORAGE_KEY = 'nb_swap_tutorial_shown';
+const STORAGE_KEY = 'hsh_tutorial_shown';
 
 export class TutorialOverlay {
   constructor({ force = false, onDone = null } = {}) {
@@ -16,7 +16,7 @@ export class TutorialOverlay {
     return [
       { id: 'swipe', anchor: '.swap-card.card-pos-0 .card-media', draw: (r, a) => this.swipeStep(r, a) },
       { id: 'scroll', anchor: '.swap-card.card-pos-0 .card-details', draw: (r, a) => this.pointAt(r, a, 'Scroll down to read the whole home, and check which of your requirements it meets', { side: 'center-down' }) },
-      { id: 'info', anchor: '.swap-card.card-pos-0 .card-info-btn', draw: (r, a) => this.pointAt(r, a, 'Tap i to see why this home matched. Green means NoBroker verified', { side: 'below-left' }) },
+      { id: 'info', anchor: '.swap-card.card-pos-0 .card-info-btn', draw: (r, a) => this.pointAt(r, a, 'Tap i to see why this home matched. Green means Home-Swap-Home verified', { side: 'below-left' }) },
       { id: 'undo', anchor: '#deck-undo-btn', draw: (r, a) => this.pointAt(r, a, 'Swiped by mistake? Undo brings the card back', { side: 'below-right' }) },
       { id: 'super', anchor: '#deck-super-btn', draw: (r, a) => this.pointAt(r, a, 'Super Swap tells them you are really keen', { side: 'below-left' }) },
       { id: 'matches', anchor: '.nav-item[data-tab="chats"]', draw: (r, a) => this.pointAt(r, a, 'Your mutual matches and chats', { side: 'above' }) },
@@ -41,7 +41,7 @@ export class TutorialOverlay {
     this.overlay = document.createElement('div');
     this.overlay.className = 'tutorial-overlay';
     this.overlay.setAttribute('role', 'dialog');
-    this.overlay.setAttribute('aria-label', 'How NoBroker Swap works');
+    this.overlay.setAttribute('aria-label', 'How Home-Swap-Home works');
     this.overlay.innerHTML = `
       <div class="tutorial-annotations"></div>
       <button type="button" class="tutorial-skip">Skip</button>

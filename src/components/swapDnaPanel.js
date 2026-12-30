@@ -34,7 +34,7 @@ export class SwapDnaPanel {
         <!-- Header -->
         <div class="swap-dna-header">
           <div class="swap-dna-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--nb-red)" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--hsh-red)" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             My Swap DNA & Criteria
           </div>
           <button class="chat-close-btn" id="dna-close-btn"></button>
@@ -49,7 +49,7 @@ export class SwapDnaPanel {
           <!-- Add Natural Language Criteria Box with Signature Subtle Red Glow Outline -->
           <div class="dna-criteria-group">
             <div class="dna-group-title">Add Extra Requirement in Natural Language</div>
-            <div class="dna-nl-add-box nb-red-glow">
+            <div class="dna-nl-add-box hsh-red-glow">
               <input 
                 type="text" 
                 class="dna-nl-input" 
@@ -100,7 +100,7 @@ export class SwapDnaPanel {
               step="1000" 
               value="${wants.maxRent}" 
               id="dna-rent-slider" 
-              style="accent-color:var(--nb-red); cursor:pointer; width:100%;"
+              style="accent-color:var(--hsh-red); cursor:pointer; width:100%;"
             />
           </div>
 
@@ -116,7 +116,7 @@ export class SwapDnaPanel {
         </div>
 
         <!-- Footer -->
-        <div style="padding:14px 20px; border-top:1px solid var(--nb-border-light); display:flex; justify-content:flex-end;">
+        <div style="padding:14px 20px; border-top:1px solid var(--hsh-border-light); display:flex; justify-content:flex-end;">
           <button class="match-chat-btn" id="dna-apply-btn" style="width:100%;">
             Apply Changes & Re-Rank Deck 
           </button>

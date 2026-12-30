@@ -1,4 +1,4 @@
-// Natural Language Query Engine for NoBroker Swap
+// Natural Language Query Engine for Home-Swap-Home
 
 export const CITIES = [
   { name: 'Pune', re: /\bpune\b/ },

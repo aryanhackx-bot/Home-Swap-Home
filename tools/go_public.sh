@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Puts NoBroker Swap on the internet through a Cloudflare quick tunnel (outbound only: no router
+# Puts Home-Swap-Home on the internet through a Cloudflare quick tunnel (outbound only: no router
 # port is opened and the backend stays bound to this laptop).
 #   1. starts the backend on 127.0.0.1:3001
 #   2. opens the tunnel and reads its public https address
@@ -9,7 +9,7 @@
 # (the deck's QR code and link, an old APK) must be refreshed. Stop everything with: tools/go_public.sh stop
 set -euo pipefail
 cd "$(dirname "$0")/.."
-LOG=${TMPDIR:-/tmp}/nbswap; mkdir -p "$LOG"
+LOG=${TMPDIR:-/tmp}/home-swap-home; mkdir -p "$LOG"
 CF="${CLOUDFLARED:-$HOME/.local/bin/cloudflared}"
 
 stop() { pkill -f "node server/server.js" 2>/dev/null || true; pkill -f "cloudflared tunnel" 2>/dev/null || true; }
@@ -25,7 +25,7 @@ for _ in $(seq 1 40); do
   [ -n "$URL" ] && break; sleep 1
 done
 [ -n "$URL" ] || { echo "tunnel did not start; see $LOG/tunnel.log"; exit 1; }
-sed -i "s|^NB_BACKEND_URL=.*|NB_BACKEND_URL=$URL|; s|^PUBLIC_BASE_URL=.*|PUBLIC_BASE_URL=$URL|" .env
+sed -i "s|^HSH_BACKEND_URL=.*|HSH_BACKEND_URL=$URL|; s|^PUBLIC_BASE_URL=.*|PUBLIC_BASE_URL=$URL|" .env
 bash tools/build_apk.sh > "$LOG/apk.log" 2>&1 || { echo "APK build failed; see $LOG/apk.log"; exit 1; }
 pkill -f "node server/server.js" 2>/dev/null || true; sleep 1
 nohup node server/server.js > "$LOG/backend.log" 2>&1 &

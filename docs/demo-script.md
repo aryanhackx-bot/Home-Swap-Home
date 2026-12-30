@@ -1,4 +1,4 @@
-# NoBroker Swap: Live Demo Script
+# Home-Swap-Home: Live Demo Script
 
 Two people sign up live, on two devices, and find each other as their best swap.
 Everything runs locally: the backend and SQLite database on the laptop, the app on a phone over USB and in a laptop browser.
@@ -6,13 +6,13 @@ Everything runs locally: the backend and SQLite database on the laptop, the app 
 ## 1. Setup (5 minutes before the demo)
 
 ```bash
-cd "/home/nobroker-lt4197/AI'Thon Nobroker Swap"
+cd Home-Swap-Home
 node server/server.js                 # backend + database on 127.0.0.1:3001 (reads GEMINI_API_KEY from .env)
 npx vite --host 127.0.0.1             # web app on http://localhost:5173 (second terminal)
 adb reverse tcp:3001 tcp:3001         # phone reaches the laptop backend over USB
 ```
 
-- **Device 1 (phone, APK):** Sneha. Open NoBroker Swap. If a previous demo account opens, clear it with `adb shell pm clear in.nobroker.swap`.
+- **Device 1 (phone, APK):** Sneha. Open Home-Swap-Home. If a previous demo account opens, clear it with `adb shell pm clear in.homeswaphome.swap`.
 - **Device 2 (laptop browser):** Arjun. Open http://localhost:5173 in a private window.
 - Admin view for the audience: http://localhost:3001/admin (sign-ups, matches and events appear live).
 
@@ -57,7 +57,7 @@ To show the location check, first type `Want flats near New Noida`. The assistan
 5. Type `/` to show the AI commands. Run `/draft agreement`: the AI drafts swap terms from the chat for both people.
 6. Both type an agreement, e.g. "Deal, let's swap on 1 November". Run `/intent`. The banner disappears once a draft exists and the AI sees the agreement.
 7. **Confirm the move.** Arjun taps Sneha's name at the top of the chat and chooses **In the process of moving**. A 6-digit code appears in **Arjun's My Profile** (valid for 5 minutes). Arjun reads it out, and Sneha enters it in the same status sheet on her phone. Both listings leave Explore; their accounts and chats stay.
-8. **Share a listing** (optional, before step 3): in Sneha's My Profile tap **Share listing**. The phone's share sheet opens with a ready message and link. Open the link: the public page shows the home but no contact details, and its only action is joining NoBroker Swap. Anyone arriving through the link sees Sneha's home as their first card, and her share sheet counts views and joins. The link only works for other devices once the app is deployed on the Wi-Fi (set `PUBLIC_BASE_URL`).
+8. **Share a listing** (optional, before step 3): in Sneha's My Profile tap **Share listing**. The phone's share sheet opens with a ready message and link. Open the link: the public page shows the home but no contact details, and its only action is joining Home-Swap-Home. Anyone arriving through the link sees Sneha's home as their first card, and her share sheet counts views and joins. The link only works for other devices once the app is deployed on the Wi-Fi (set `PUBLIC_BASE_URL`).
 9. **Swap Assistant** (top of Matches): ask "Who should I swap with?"
 10. **Monetisation:** in My Profile, open **Upgrade**. Free covers homes up to ₹45,000/month. Swap Plus unlocks premium homes (shown blurred and locked in Explore). Swap Elite adds Vacation Swap (see the Vacation tab).
 
@@ -65,7 +65,7 @@ To show the location check, first type `Want flats near New Noida`. The assistan
 
 ```bash
 node tools/reset_demo.mjs   # removes live demo sign-ups, their matches, chats and uploads; seeded homes stay
-adb shell pm clear in.nobroker.swap
+adb shell pm clear in.homeswaphome.swap
 ```
 
 ## 5. Public link (anyone can install the app)

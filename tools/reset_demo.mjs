@@ -27,7 +27,7 @@ if (live.length) {
     db.prepare(`DELETE FROM share_links WHERE user_id IN (${inList(live.length)})`).run(...live);
   } catch { /* share tables not created yet */ }
 }
-// The NoBroker SSO demo account (user-current-001) keeps its seeded listing: make it visible again
+// The Demo SSO demo account (user-current-001) keeps its seeded listing: make it visible again
 db.prepare("UPDATE properties SET status = 'active' WHERE user_id NOT LIKE 'user-live-%'").run();
 
 let removedFiles = 0;

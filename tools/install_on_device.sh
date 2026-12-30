@@ -2,7 +2,7 @@
 set -e
 
 echo "=========================================="
-echo " NoBroker Swap - Android Device Installer "
+echo " Home-Swap-Home - Android Device Installer "
 echo "=========================================="
 
 echo "Checking connected devices..."
@@ -12,11 +12,11 @@ STATE=$(adb get-state 2>&1 || true)
 
 if [ "$STATE" = "device" ]; then
   echo -e "\n✓ Device is authorized and ready!"
-  echo "Installing nobroker-swap.apk..."
-  adb install -r nobroker-swap.apk
-  echo "Launching NoBroker Swap app..."
-  adb shell am start -n in.nobroker.swap/.MainActivity
-  echo -e "\n🎉 NoBroker Swap successfully installed and running on device!"
+  echo "Installing home-swap-home.apk..."
+  adb install -r home-swap-home.apk
+  echo "Launching Home-Swap-Home app..."
+  adb shell am start -n in.homeswaphome.swap/.MainActivity
+  echo -e "\n🎉 Home-Swap-Home successfully installed and running on device!"
 else
   echo -e "\n⚠️ Device state: $STATE"
   echo "Please check your phone screen and tap 'ALLOW' on the 'Allow USB debugging?' dialog."
@@ -27,11 +27,11 @@ else
     CURRENT_STATE=$(adb get-state 2>&1 || true)
     if [ "$CURRENT_STATE" = "device" ]; then
       echo -e "\n✓ Authorized detected!"
-      echo "Installing nobroker-swap.apk..."
-      adb install -r nobroker-swap.apk
-      echo "Launching NoBroker Swap app..."
-      adb shell am start -n in.nobroker.swap/.MainActivity
-      echo -e "\n🎉 NoBroker Swap successfully installed and running on device!"
+      echo "Installing home-swap-home.apk..."
+      adb install -r home-swap-home.apk
+      echo "Launching Home-Swap-Home app..."
+      adb shell am start -n in.homeswaphome.swap/.MainActivity
+      echo -e "\n🎉 Home-Swap-Home successfully installed and running on device!"
       exit 0
     fi
     echo -n "."

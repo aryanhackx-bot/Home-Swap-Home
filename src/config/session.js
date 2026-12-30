@@ -1,7 +1,7 @@
 // Remembers the signed-up user (id + signed session token) on this device
 
-const KEY = 'nb_swap_user_id';
-const TOKEN_KEY = 'nb_swap_token';
+const KEY = 'hsh_user_id';
+const TOKEN_KEY = 'hsh_token';
 
 export function saveSession(userId, token) {
   try {
@@ -11,7 +11,7 @@ export function saveSession(userId, token) {
   if (token) memoryToken = token;
 }
 
-// Short-lived token (e.g. from NoBroker SSO) used before the account is created
+// Short-lived token (e.g. from Demo SSO) used before the account is created
 let memoryToken = null;
 export function setPendingToken(token) {
   memoryToken = token;

@@ -53,8 +53,8 @@ export class AdminDashboard {
         <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid #e2e8f0;">
           <div>
             <div style="font-family:var(--font-heading); font-size:22px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:8px;">
-              <span style="background:var(--nb-red); color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px;">ADMIN</span>
-              NoBroker Swap Platform & ML Operations
+              <span style="background:var(--hsh-red); color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px;">ADMIN</span>
+              Home-Swap-Home Platform & ML Operations
             </div>
             <div style="font-size:13px; color:#64748b; margin-top:2px;">
               Real-time operational dashboard connected to SQLite user-db and bilateral matching engine.
@@ -76,13 +76,13 @@ export class AdminDashboard {
         <div class="admin-metrics-grid">
           <div class="admin-metric-card">
             <span class="admin-metric-label">Total Successful Matches</span>
-            <span class="admin-metric-value" style="color:var(--nb-red);">${this.metrics.totalSuccessfulMatches} Matches Made</span>
+            <span class="admin-metric-value" style="color:var(--hsh-red);">${this.metrics.totalSuccessfulMatches} Matches Made</span>
             <span class="admin-metric-sub"> 100% Zero-Brokerage</span>
           </div>
 
           <div class="admin-metric-card">
             <span class="admin-metric-label">Bilateral Conversion Rate</span>
-            <span class="admin-metric-value" style="color:var(--nb-teal-dark);">${this.metrics.bilateralMatchRate}</span>
+            <span class="admin-metric-value" style="color:var(--hsh-teal-dark);">${this.metrics.bilateralMatchRate}</span>
             <span class="admin-metric-sub"> High reciprocal likelihood</span>
           </div>
 
@@ -103,7 +103,7 @@ export class AdminDashboard {
         <div class="admin-section-card">
           <div class="admin-section-header">
             <div class="admin-section-title">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--nb-teal)" stroke-width="2.5"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--hsh-teal)" stroke-width="2.5"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/></svg>
               Live Successful Matches & Tenancy Pipeline
             </div>
             <span style="font-size:12px; color:#64748b;">Auto-synced with SQLite database</span>
@@ -139,12 +139,12 @@ export class AdminDashboard {
           </div>
         </div>
 
-        <!-- Section 2: Diverse NoBroker Property Datasets -->
+        <!-- Section 2: Diverse Property Datasets -->
         <div class="admin-section-card">
           <div class="admin-section-header">
             <div class="admin-section-title">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>
-              Diverse Property Database (Firecrawl Scraped NoBroker Images)
+              Diverse Property Database (Sample Data, Stock Photos)
             </div>
             <button class="match-dismiss-btn" id="btn-retrain-model" style="font-size:12px; padding:6px 12px;">
                Run Bilateral Model Retraining
@@ -220,7 +220,7 @@ export class AdminDashboard {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'nobroker_swap_ml_training_dataset.json';
+            a.download = 'home_swap_home_ml_training_dataset.json';
             a.click();
             if (window.liveConsole) {
               window.liveConsole.log('DB', 'DatasetExporter', 'Exported synthesized ML training vectors', { totalSamples: data.totalSamples });

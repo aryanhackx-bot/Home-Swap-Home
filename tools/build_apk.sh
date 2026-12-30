@@ -5,7 +5,7 @@ WORKSPACE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$WORKSPACE_DIR"
 
 echo "=========================================="
-echo " Building NoBroker Swap Android APK       "
+echo " Building Home-Swap-Home Android APK       "
 echo "=========================================="
 
 export JAVA_HOME="$WORKSPACE_DIR/tools/jre/usr/lib/jvm/java-17-openjdk-amd64"
@@ -33,16 +33,16 @@ echo -e "\n[4/7] Compiling Java native classes..."
 # App secrets from .env: generated into a Java class that is never committed or bundled into the web assets
 set -a; [ -f "$WORKSPACE_DIR/.env" ] && . "$WORKSPACE_DIR/.env"; set +a
 if [ -z "${APP_SIGNING_KEY:-}" ]; then echo "APP_SIGNING_KEY missing in .env"; exit 1; fi
-mkdir -p android/gen/in/nobroker/swap
-cat > android/gen/in/nobroker/swap/Secrets.java <<JAVA
-package in.nobroker.swap;
+mkdir -p android/gen/in/homeswaphome/swap
+cat > android/gen/in/homeswaphome/swap/Secrets.java <<JAVA
+package in.homeswaphome.swap;
 final class Secrets {
     static final String APP_SIGNING_KEY = "${APP_SIGNING_KEY}";
-    static final String DEFAULT_BACKEND_URL = "${NB_BACKEND_URL:-}";
+    static final String DEFAULT_BACKEND_URL = "${HSH_BACKEND_URL:-}";
     private Secrets() {}
 }
 JAVA
-javac -source 8 -target 8 -d android/obj -cp "$ANDROID_JAR" android/gen/in/nobroker/swap/R.java android/gen/in/nobroker/swap/Secrets.java android/src/in/nobroker/swap/MainActivity.java
+javac -source 8 -target 8 -d android/obj -cp "$ANDROID_JAR" android/gen/in/homeswaphome/swap/R.java android/gen/in/homeswaphome/swap/Secrets.java android/src/in/homeswaphome/swap/MainActivity.java
 
 echo -e "\n[5/7] Translating JVM bytecode to Dalvik dex (dx)..."
 java -jar "$DX_JAR" --dex --output=android/bin/classes.dex android/obj
@@ -60,13 +60,13 @@ if [ ! -f "$KEYSTORE" ]; then
   keytool -genkey -v -keystore "$KEYSTORE" -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 fi
 
-java -jar "$APKSIGNER_JAR" sign --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android --out "$WORKSPACE_DIR/nobroker-swap.apk" android/bin/app-aligned.apk
+java -jar "$APKSIGNER_JAR" sign --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android --out "$WORKSPACE_DIR/home-swap-home.apk" android/bin/app-aligned.apk
 
 echo -e "\nVerifying cryptographic signature..."
-java -jar "$APKSIGNER_JAR" verify --verbose "$WORKSPACE_DIR/nobroker-swap.apk"
+java -jar "$APKSIGNER_JAR" verify --verbose "$WORKSPACE_DIR/home-swap-home.apk"
 
 echo -e "\n=========================================="
-echo " APK GENERATION COMPLETE: nobroker-swap.apk"
-echo " Size: $(du -h "$WORKSPACE_DIR/nobroker-swap.apk" | cut -f1)"
-echo " Install via: adb install -r nobroker-swap.apk"
+echo " APK GENERATION COMPLETE: home-swap-home.apk"
+echo " Size: $(du -h "$WORKSPACE_DIR/home-swap-home.apk" | cut -f1)"
+echo " Install via: adb install -r home-swap-home.apk"
 echo "=========================================="

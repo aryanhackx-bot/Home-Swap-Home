@@ -98,9 +98,8 @@ export class OnboardingModal {
         <div class="onboarding-header">
           <div class="onboarding-top-row">
             <div class="onboarding-brand">
-              <img src="./brand/logo-96.png" alt="NoBroker Swap logo" class="brand-logo-img" style="height:26px; width:26px;"/>
-              <span class="brand-wordmark">NoBroker</span>
-              <span class="swap-badge-pill">SWAP</span>
+              <img src="./brand/logo-96.png" alt="Home-Swap-Home logo" class="brand-logo-img" style="height:26px; width:26px;"/>
+              <span class="brand-wordmark">Home-Swap-Home</span>
             </div>
             <div class="onboarding-step-counter">Step ${this.stepIndex + 1} of ${STEPS.length}</div>
           </div>
@@ -144,15 +143,15 @@ export class OnboardingModal {
     switch (this.step) {
       case 'account':
         return `
-          <div class="onboarding-title">Welcome to NoBroker Swap</div>
+          <div class="onboarding-title">Welcome to Home-Swap-Home</div>
           <div class="onboarding-subtitle">Relocating? Swap your rented home with someone moving the other way. No vacant days, no brokerage.</div>
 
-          <button type="button" class="nobroker-sso-btn" id="btn-nobroker-sso" ${u.ssoLinked ? 'hidden' : ''}>
-            <img src="https://assets.nobroker.in/static/img/favicon.png" alt="" width="20" height="20" />
-            <span>Continue with NoBroker</span>
+          <button type="button" class="demo-sso-btn" id="btn-demo-sso" ${u.ssoLinked ? 'hidden' : ''}>
+            <img src="./brand/logo-96.png" alt="" width="20" height="20" />
+            <span>Continue with us</span>
             <span class="sso-tag">1-Tap</span>
           </button>
-          <div class="sso-banner" ${u.ssoLinked ? '' : 'hidden'}>Signed in with NoBroker. We filled in your details and your listed home.</div>
+          <div class="sso-banner" ${u.ssoLinked ? '' : 'hidden'}>You are signed in. We filled in sample details and a sample home.</div>
 
           <div class="onb-divider"><span>or enter your details</span></div>
 
@@ -279,7 +278,7 @@ export class OnboardingModal {
               <div class="photo-tile">
                 <img src="${esc(p.url)}" alt="Home photo ${i + 1}" />
                 ${i === 0 ? '<span class="photo-tag">Cover</span>' : ''}
-                ${p.source === 'nobroker' ? '<span class="photo-tag alt">From NoBroker</span>' : ''}
+                ${p.source === 'demo' ? '<span class="photo-tag alt">Demo photo</span>' : ''}
                 <button type="button" class="photo-remove" data-remove-photo="${i}" aria-label="Remove photo ${i + 1}">${ICON.close}</button>
               </div>`).join('')}
             ${count < lim.max ? `
@@ -392,7 +391,7 @@ export class OnboardingModal {
         });
         this.refreshFooter();
       }));
-      $('#btn-nobroker-sso').addEventListener('click', (e) => this.nobrokerSso(e.currentTarget));
+      $('#btn-demo-sso').addEventListener('click', (e) => this.demoSignIn(e.currentTarget));
     }
 
     if (this.step === 'city') {
@@ -627,19 +626,19 @@ export class OnboardingModal {
 
   // ---------- Step actions ----------
 
-  async nobrokerSso(btn) {
+  async demoSignIn(btn) {
     btn.disabled = true;
-    btn.querySelector('span').textContent = 'Connecting to NoBroker...';
+    btn.querySelector('span').textContent = 'Signing you in...';
     try {
-      const res = await fetch(`${getApiBase()}/api/auth/nobroker-sso`, {
+      const res = await fetch(`${getApiBase()}/api/auth/demo-sso`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ssoSource: 'nobroker_main_app' })
+        body: JSON.stringify({ ssoSource: 'demo_account' })
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const v = data.verifiedUser;
-      // The SSO token lets sign-up update this existing NoBroker account (and only this one)
+      // The SSO token lets sign-up update this existing demo account (and only this one)
       setPendingToken(data.token);
       const u = this.user;
       u.id = v.id;
@@ -649,7 +648,7 @@ export class OnboardingModal {
       u.avatar = v.avatar;
       u.swapRole = u.swapRole || 'tenant';
       u.ssoLinked = true;
-      // Import the home already listed on NoBroker, including its photos and details
+      // Import the demo listing, including its photos and details
       const listing = (this.db.swapCandidates || []).find(c => c.ownerId === v.id);
       const lh = listing ? listing.userHas : {};
       Object.assign(u.userHas, {
@@ -666,13 +665,13 @@ export class OnboardingModal {
         furnitureAvailable: lh.furnitureAvailable || [],
         amenities: lh.amenities || [],
         sqft: lh.sqft,
-        photos: (lh.photos || []).map(url => ({ url, source: 'nobroker' }))
+        photos: (lh.photos || []).map(url => ({ url, source: 'demo' }))
       });
       this.render();
     } catch (e) {
       btn.disabled = false;
-      btn.querySelector('span').textContent = 'Continue with NoBroker';
-      this.setError('Could not reach NoBroker. Check your connection, or enter your details below.');
+      btn.querySelector('span').textContent = 'Continue with us';
+      this.setError('Could not sign you in. Check your connection, or enter your details below.');
     }
   }
 
