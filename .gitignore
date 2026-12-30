@@ -15,4 +15,3 @@ tools/lib/
 tools/deb/
 playwright-report/
 test-results/
-*.apk
