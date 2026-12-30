@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "server": "node server/server.js",
+    "build:apk": "bash tools/build_apk.sh",
+    "reset:demo": "node tools/reset_demo.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
     "vite": "^6.0.0"
   },
   "dependencies": {
@@ -19,5 +21,6 @@
     "express": "^5.2.1",
     "leaflet": "^1.9.4",
     "qrcode": "^1.5.4"
-  }
+  },
+  "description": "NoBroker Swap: bilateral house-swap platform for inter-city relocation (Vite frontend, Express + SQLite backend, Android WebView shell)."
 }

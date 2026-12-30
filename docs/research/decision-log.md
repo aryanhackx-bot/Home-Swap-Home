@@ -2,5 +2,5 @@
 - Mode: Create
 - Types: Market, Competitive
 - Key finding: 21.7M rented households and 82% job-switch intent, with no relocation swap product in India; each swap saves a tenant about ₹70,000.
-- Report: bmad-output/research-report.md
+- Report: docs/research/market-research.md
 - Next skill: pptx (pitch deck), using the projections in Appendix A

@@ -9,10 +9,9 @@ android/bin/
 android/obj/
 android/gen/
 android/debug.keystore
-test-results/
-playwright-report/
 *.idsig
 presentation-screenshots/
-qa-tmp.mjs
 tools/lib/
 tools/deb/
+playwright-report/
+test-results/
