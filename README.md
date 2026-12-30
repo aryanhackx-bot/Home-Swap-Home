@@ -2,7 +2,7 @@
   <img src="docs/brand-logo.png" alt="NoBroker Swap" width="320" />
 </p>
 
-<h1 align="center">NoBroker Swap</h1>
+<h1 align="center">Home-Swap-Home/h1>
 
 <p align="center">
   Bilateral house swapping for inter-city relocation in India.<br />
