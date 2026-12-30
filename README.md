@@ -244,8 +244,8 @@ The script builds the web bundle, copies it into `android/assets/`, compiles `Ma
 packages the resources, converts the bytecode to Dalvik dex, aligns and signs the APK with `android/debug.keystore` (created on first
 run), and verifies the signature. The result is `home-swap-home.apk` (~450 KB).
 
-The copy in this repository was built with a throwaway key and no server address, so rebuild it with your
-own `.env` before using it. An APK contains its signing key: do not publish one that uses a key you rely on.
+The APK is not in this repository because it contains the signing key. Build it with your own `.env`, and do
+not upload it to a public place.
 
 The JS bridge exposes `getPlatform`, `getAppVersion`, `triggerHaptic`, `logEvent`,
 `requestLocation`, `getSuggestedBackendUrl`, `setBackendUrl` and the request signer to the web layer.
