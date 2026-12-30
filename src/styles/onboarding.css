@@ -29,7 +29,7 @@
 .onboarding-header {
   padding: 20px 24px 14px 24px;
   background: #ffffff;
-  border-bottom: 1px solid var(--nb-border-light);
+  border-bottom: 1px solid var(--hsh-border-light);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -51,8 +51,8 @@
   font-family: var(--font-heading);
   font-size: 12px;
   font-weight: 700;
-  color: var(--nb-red);
-  background: var(--nb-red-soft);
+  color: var(--hsh-red);
+  background: var(--hsh-red-soft);
   padding: 3px 10px;
   border-radius: 9999px;
 }
@@ -72,11 +72,11 @@
 }
 
 .progress-track-step.active {
-  background: var(--nb-red);
+  background: var(--hsh-red);
 }
 
 .progress-track-step.completed {
-  background: var(--nb-teal);
+  background: var(--hsh-teal);
 }
 
 /* Onboarding Body Scroll Area */
@@ -130,7 +130,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--nb-teal);
+  color: var(--hsh-teal);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
   flex-shrink: 0;
 }
@@ -153,17 +153,17 @@
   width: 100%;
   padding: 10px 14px;
   border-radius: 10px;
-  border: 1px solid var(--nb-border);
+  border: 1px solid var(--hsh-border);
   font-family: var(--font-body);
   font-size: 14px;
-  color: var(--nb-dark);
+  color: var(--hsh-dark);
   transition: border-color 0.2s;
   background: #ffffff;
 }
 
 .form-input:focus {
   outline: none;
-  border-color: var(--nb-red);
+  border-color: var(--hsh-red);
 }
 
 .form-row-2 {
@@ -192,13 +192,13 @@
 }
 
 .chip-option.selected {
-  background: var(--nb-red-soft);
-  color: var(--nb-red-dark);
-  border-color: var(--nb-red);
+  background: var(--hsh-red-soft);
+  color: var(--hsh-red-dark);
+  border-color: var(--hsh-red);
   font-weight: 600;
 }
 
-/* Step 3: NoBroker AI Tenancy & Iris Verification Scanner */
+/* Step 3: AI Tenancy & Iris Verification Scanner */
 .verification-scan-card {
   background: #0f172a;
   border-radius: 20px;
@@ -314,7 +314,7 @@
 }
 
 .chat-bubble.user {
-  background: var(--nb-red);
+  background: var(--hsh-red);
   color: #ffffff;
   align-self: flex-end;
   border-bottom-right-radius: 4px;
@@ -354,7 +354,7 @@
 }
 
 .nl-send-btn {
-  background: var(--nb-red);
+  background: var(--hsh-red);
   border: none;
   width: 36px;
   height: 36px;
@@ -370,7 +370,7 @@
 
 .nl-send-btn:hover {
   transform: scale(1.06);
-  background: var(--nb-red-dark);
+  background: var(--hsh-red-dark);
 }
 
 .quick-prompts-row {
@@ -391,9 +391,9 @@
 }
 
 .quick-prompt-chip:hover {
-  border-color: var(--nb-red);
-  color: var(--nb-red-dark);
-  background: var(--nb-red-soft);
+  border-color: var(--hsh-red);
+  color: var(--hsh-red-dark);
+  background: var(--hsh-red-soft);
 }
 
 /* Structured JSON Payload Inspector Drawer */
@@ -413,7 +413,7 @@
 .onboarding-footer {
   padding: 14px 24px;
   background: #ffffff;
-  border-top: 1px solid var(--nb-border-light);
+  border-top: 1px solid var(--hsh-border-light);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -421,7 +421,7 @@
 
 .onboarding-back-btn {
   background: transparent;
-  border: 1px solid var(--nb-border);
+  border: 1px solid var(--hsh-border);
   color: #64748b;
   font-family: var(--font-heading);
   font-size: 13px;
@@ -438,7 +438,7 @@
 }
 
 .onboarding-next-btn {
-  background: var(--nb-red);
+  background: var(--hsh-red);
   border: none;
   color: #ffffff;
   font-family: var(--font-heading);
@@ -455,7 +455,7 @@
 }
 
 .onboarding-next-btn:hover {
-  background: var(--nb-red-dark);
+  background: var(--hsh-red-dark);
   transform: translateY(-1px);
 }
 
@@ -511,7 +511,7 @@ textarea.form-input {
 }
 
 /* SSO */
-.nobroker-sso-btn {
+.demo-sso-btn {
   width: 100%;
   min-height: 48px;
   padding: 12px 16px;
@@ -528,7 +528,7 @@ textarea.form-input {
   color: #0f172a;
 }
 
-.nobroker-sso-btn span:first-of-type {
+.demo-sso-btn span:first-of-type {
   flex: 1;
   text-align: left;
 }
@@ -604,7 +604,7 @@ textarea.form-input {
 }
 
 .role-option.selected {
-  border-color: var(--nb-red);
+  border-color: var(--hsh-red);
   background: #fff5f6;
 }
 
@@ -659,8 +659,8 @@ textarea.form-input {
 }
 
 .city-tile.selected {
-  border-color: var(--nb-red);
-  color: var(--nb-red);
+  border-color: var(--hsh-red);
+  color: var(--hsh-red);
   background: #fff5f6;
 }
 
@@ -683,7 +683,7 @@ textarea.form-input {
 }
 
 .city-row.selected {
-  color: var(--nb-red);
+  color: var(--hsh-red);
   font-weight: 700;
 }
 
@@ -825,7 +825,7 @@ textarea.form-input {
 .video-action-btn {
   min-height: 72px;
   border-radius: 14px;
-  background: var(--nb-red);
+  background: var(--hsh-red);
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -878,7 +878,7 @@ textarea.form-input {
 
 .radius-row input[type='range'] {
   width: 100%;
-  accent-color: var(--nb-red);
+  accent-color: var(--hsh-red);
   min-height: 32px;
 }
 

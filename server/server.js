@@ -1,6 +1,6 @@
 // Must stay the first import: loads .env before any module reads secrets
 import './env.js';
-// Express Backend REST API Server for NoBroker Swap
+// Express Backend REST API Server for Home-Swap-Home
 // Runs on port 3001
 
 import express from 'express';
@@ -46,7 +46,7 @@ app.use((req, res, next) => {
 // Only the Android app (file:// origin "null") and the local dev web app may call the API from a browser engine
 app.use(cors({
   origin: (origin, cb) => cb(null, !origin || ['null', 'http://localhost:5173', 'http://127.0.0.1:5173'].includes(origin)),
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-NB-Ts', 'X-NB-Nonce', 'X-NB-Sig'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-HSH-Ts', 'X-HSH-Nonce', 'X-HSH-Sig'],
   methods: ['GET', 'POST', 'PATCH']
 }));
 
@@ -70,7 +70,7 @@ const ADMIN_API = /^\/api\/(admin|ml)\//;
 const isAdminApi = (req) => ADMIN_API.test(req.path) || (req.method === 'GET' && req.path === '/api/events');
 // Endpoints the app calls before the user has an account
 const PRE_AUTH = [
-  ['GET', /^\/api\/health$/], ['POST', /^\/api\/auth\/nobroker-sso$/], ['POST', /^\/api\/verify\/email$/],
+  ['GET', /^\/api\/health$/], ['POST', /^\/api\/auth\/demo-sso$/], ['POST', /^\/api\/verify\/email$/],
   ['GET', /^\/api\/geo\/(search|reverse)$/], ['GET', /^\/api\/properties$/], ['POST', /^\/api\/ai\/(extract-wants|describe)$/],
   ['POST', /^\/api\/uploads$/], ['GET', /^\/api\/share\/[\w-]+$/], ['POST', /^\/api\/users\/signup$/]
 ];
@@ -100,7 +100,7 @@ const db = new DatabaseManager();
 app.get('/admin-console', requireAdmin, (req, res) => {
   if (req.headers.accept && req.headers.accept.includes('application/json')) {
     return res.json({
-      service: 'NoBroker Swap Backend API',
+      service: 'Home-Swap-Home Backend API',
       status: 'ONLINE',
       version: '1.0.0',
       database: 'SQLite3 Native',
@@ -110,14 +110,14 @@ app.get('/admin-console', requireAdmin, (req, res) => {
         auth: {
           register: 'POST /api/auth/register',
           login: 'POST /api/auth/login',
-          sso: 'POST /api/auth/nobroker-sso'
+          sso: 'POST /api/auth/demo-sso'
         },
         nlpStandardize: 'POST /api/nlp/standardize',
         swapsSwipe: 'POST /api/swaps/swipe',
         adminMetrics: '/api/admin/metrics',
         liveEvents: '/api/events',
         mlDataset: '/api/ml/dataset',
-        apkDownload: '/nobroker-swap.apk'
+        apkDownload: '/home-swap-home.apk'
       },
       frontendUrl: 'http://localhost:5173'
     });
@@ -128,7 +128,7 @@ app.get('/admin-console', requireAdmin, (req, res) => {
     <html lang="en">
     <head>
       <meta charset="UTF-8">
-      <title>NoBroker Swap — API Server</title>
+      <title>Home-Swap-Home — API Server</title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
       <style>
@@ -245,7 +245,7 @@ app.get('/admin-console', requireAdmin, (req, res) => {
     <body>
       <div class="card">
         <div class="header">
-          <span class="logo-badge">NB SWAP</span>
+          <span class="logo-badge">HOME-SWAP-HOME</span>
           <h1>Backend API Dashboard</h1>
         </div>
         <div class="status-pill">
@@ -253,7 +253,7 @@ app.get('/admin-console', requireAdmin, (req, res) => {
           OPERATIONAL · PORT 3001 · SQLite3 Native
         </div>
         <p>
-          Welcome to the <strong>NoBroker Swap Core API & Bilateral ML Backend</strong>. The SQLite database is seeded with 16 multi-city properties, PBKDF2/AES-256-GCM encryption endpoints, and real-time telemetry streaming.
+          Welcome to the <strong>Home-Swap-Home Core API & Bilateral ML Backend</strong>. The SQLite database is seeded with 16 multi-city properties, PBKDF2/AES-256-GCM encryption endpoints, and real-time telemetry streaming.
         </p>
         <div class="grid">
           <a class="btn" href="/admin" target="_blank" style="background:#fff1f2; border-color:#fecdd3; color:#be123c; font-weight:700;">Admin Dashboard (UI)</a>
@@ -266,7 +266,7 @@ app.get('/admin-console', requireAdmin, (req, res) => {
         <div class="cta-box">
           <a class="btn btn-primary" href="http://localhost:5173" target="_blank">Open Web App (:5173)</a>
           <a class="btn" href="/admin" style="background:#FD3752; color:white; border:none; padding:14px 18px; font-weight:600; text-align:center; flex:1;">Admin Metrics UI</a>
-          <a class="btn btn-teal" href="/nobroker-swap.apk">Download APK</a>
+          <a class="btn btn-teal" href="/home-swap-home.apk">Download APK</a>
         </div>
       </div>
     </body>
@@ -279,28 +279,28 @@ registerDownloadRoutes(app);
 
 // 1. Health Check
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', service: 'nobroker-swap-api', port: PORT, db: 'sqlite3-native' });
+  res.json({ status: 'ok', service: 'home-swap-home-api', port: PORT, db: 'sqlite3-native' });
 });
 
-// 1c. "Continue with NoBroker" SSO One-Tap Handshake
-app.post('/api/auth/nobroker-sso', (req, res) => {
-  const { ssoSource = 'nobroker_main_app' } = req.body;
+// 1c. "Continue with us" SSO One-Tap Handshake
+app.post('/api/auth/demo-sso', (req, res) => {
+  const { ssoSource = 'demo_account' } = req.body;
 
   // Generate AES-256-GCM encrypted verification seal
   const docSeal = AuthEncryptionProtocol.encryptDocument({
     preApprovedNoc: true,
-    tenancyId: 'NB-TENANCY-BLR-8921',
+    tenancyId: 'HSH-TENANCY-BLR-8921',
     irisConfidence: '99.4%',
     landlordConsent: true
   });
 
   const token = AuthEncryptionProtocol.generateSessionToken({
     userId: 'user-current-001',
-    authProvider: 'nobroker_sso',
+    authProvider: 'demo_sso',
     verifiedTenancy: true
   });
 
-  db.logEvent('db_mutation', 'NoBrokerSSO', {
+  db.logEvent('db_mutation', 'DemoSSO', {
     action: 'ONE_TAP_LOGIN_SYNC',
     user: 'Aditya Sharma',
     importedListing: 'Sunlit 2BHK with Lush Balcony & Work Pod (Koramangala)'
@@ -309,7 +309,7 @@ app.post('/api/auth/nobroker-sso', (req, res) => {
   res.json({
     success: true,
     token,
-    ssoProvider: 'NoBroker Official Identity Service',
+    ssoProvider: 'Demo account (no external provider)',
     verifiedUser: {
       id: 'user-current-001',
       name: 'Aditya Sharma',
@@ -319,7 +319,7 @@ app.post('/api/auth/nobroker-sso', (req, res) => {
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
       verifiedStatus: {
         isVerified: true,
-        badge: 'NoBroker Swap Verified',
+        badge: 'Home-Swap-Home Verified',
         irisScore: '99.4%',
         triPartyNocApproved: true
       },
@@ -458,7 +458,7 @@ const geoCache = new Map();
 async function nominatim(pathAndQuery) {
   if (geoCache.has(pathAndQuery)) return geoCache.get(pathAndQuery);
   const res = await fetch(`https://nominatim.openstreetmap.org/${pathAndQuery}`, {
-    headers: { 'User-Agent': 'NoBrokerSwap-AIThon/1.0 (local prototype)', 'Accept-Language': 'en' }
+    headers: { 'User-Agent': 'HomeSwapHome-AIThon/1.0 (local prototype)', 'Accept-Language': 'en' }
   });
   if (!res.ok) throw new Error(`Nominatim HTTP ${res.status}`);
   const data = await res.json();
@@ -623,14 +623,14 @@ function renderAdminDashboardHtml(metrics, swaps, events) {
     <html lang="en">
     <head>
       <meta charset="UTF-8">
-      <title>NoBroker Swap — Admin Metrics & Telemetry</title>
+      <title>Home-Swap-Home — Admin Metrics & Telemetry</title>
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
       <style>
         :root {
-          --nb-red: #FD3752;
-          --nb-red-dark: #E11D48;
-          --nb-red-light: #FFF1F2;
+          --hsh-red: #FD3752;
+          --hsh-red-dark: #E11D48;
+          --hsh-red-light: #FFF1F2;
           --slate-900: #0F172A;
           --slate-700: #334155;
           --slate-500: #64748B;
@@ -665,7 +665,7 @@ function renderAdminDashboardHtml(metrics, swaps, events) {
           gap: 12px;
         }
         .brand-badge {
-          background: var(--nb-red);
+          background: var(--hsh-red);
           color: white;
           font-weight: 700;
           font-size: 13px;
@@ -718,17 +718,17 @@ function renderAdminDashboardHtml(metrics, swaps, events) {
           transition: all 0.2s ease;
         }
         .btn:hover {
-          background: var(--nb-red-light);
-          border-color: var(--nb-red);
-          color: var(--nb-red-dark);
+          background: var(--hsh-red-light);
+          border-color: var(--hsh-red);
+          color: var(--hsh-red-dark);
         }
         .btn-red {
-          background: var(--nb-red);
+          background: var(--hsh-red);
           color: white;
-          border-color: var(--nb-red);
+          border-color: var(--hsh-red);
         }
         .btn-red:hover {
-          background: var(--nb-red-dark);
+          background: var(--hsh-red-dark);
           color: white;
         }
         .kpi-grid {
@@ -742,7 +742,7 @@ function renderAdminDashboardHtml(metrics, swaps, events) {
           border: 1px solid var(--slate-200);
           border-radius: 12px;
           padding: 20px;
-          border-top: 3px solid var(--nb-red);
+          border-top: 3px solid var(--hsh-red);
           box-shadow: 0 2px 8px rgba(0,0,0,0.02);
           transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
@@ -857,7 +857,7 @@ function renderAdminDashboardHtml(metrics, swaps, events) {
         <!-- Header -->
         <header class="admin-header">
           <div class="brand-group">
-            <span class="brand-badge">NB SWAP</span>
+            <span class="brand-badge">HOME-SWAP-HOME</span>
             <div>
               <h1 class="admin-title">Admin Metrics & Telemetry</h1>
               <div style="font-size:12px; color:var(--slate-500); margin-top:2px;">
@@ -874,7 +874,7 @@ function renderAdminDashboardHtml(metrics, swaps, events) {
             <a class="btn btn-red" href="http://localhost:5173" target="_blank">
               Open Web App (:5173) →
             </a>
-            <a class="btn" href="/nobroker-swap.apk">
+            <a class="btn" href="/home-swap-home.apk">
               Download APK
             </a>
             <a class="btn" href="/api/admin/metrics?format=json" target="_blank">
@@ -1050,5 +1050,5 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`[NoBroker Swap Backend API] Listening on http://${HOST}:${PORT}`);
+  console.log(`[Home-Swap-Home Backend API] Listening on http://${HOST}:${PORT}`);
 });

@@ -1,4 +1,4 @@
-package in.nobroker.swap;
+package in.homeswaphome.swap;
 
 import android.app.Activity;
 import android.content.Context;
@@ -35,14 +35,14 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 public class MainActivity extends Activity {
-    private static final String TAG = "NoBrokerSwapNative";
+    private static final String TAG = "HomeSwapHomeNative";
     private WebView mWebView;
     private Vibrator mVibrator;
 
-    public class NoBrokerNativeBridge {
+    public class HomeSwapHomeNativeBridge {
         private Context mContext;
 
-        NoBrokerNativeBridge(Context context) {
+        HomeSwapHomeNativeBridge(Context context) {
             mContext = context;
         }
 
@@ -121,26 +121,15 @@ public class MainActivity extends Activity {
             });
         }
 
-        // Share code from an nbswap://swap/CODE link; returned once, then cleared
+        // Share code from an homeswaphome://swap/CODE link; returned once, then cleared
         @JavascriptInterface
         public String getPendingShare() {
             String code = mPendingShare;
             mPendingShare = null;
             return code;
         }
-
-        @JavascriptInterface
-        public void openNoBrokerApp(String section) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    launchNoBrokerApp();
-                }
-            });
-        }
     }
 
-    private static final String NOBROKER_PACKAGE = "com.nobroker.app";
     private static final int REQUEST_FILE_CHOOSER = 1001;
     private static final int REQUEST_LOCATION = 1002;
 
@@ -148,32 +137,13 @@ public class MainActivity extends Activity {
     private String mPendingGeoOrigin;
     private GeolocationPermissions.Callback mPendingGeoCallback;
 
-    // Opens the installed NoBroker app; falls back to its Play Store page, then the website
-    private void launchNoBrokerApp() {
-        Intent launch = new Intent(Intent.ACTION_MAIN);
-        launch.addCategory(Intent.CATEGORY_LAUNCHER);
-        launch.setPackage(NOBROKER_PACKAGE);
-        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            startActivity(launch);
-            return;
-        } catch (ActivityNotFoundException e) {
-            Log.i(TAG, "NoBroker app not installed, opening store");
-        }
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + NOBROKER_PACKAGE)));
-        } catch (ActivityNotFoundException e) {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.nobroker.in/")));
-        }
-    }
-
     private static final int REQUEST_NATIVE_LOCATION = 1003;
     private String mPendingShare;
 
     private void readShareIntent(Intent intent) {
         if (intent == null || intent.getData() == null) return;
         Uri data = intent.getData();
-        if ("nbswap".equals(data.getScheme()) && "swap".equals(data.getHost()) && data.getLastPathSegment() != null) {
+        if ("homeswaphome".equals(data.getScheme()) && "swap".equals(data.getHost()) && data.getLastPathSegment() != null) {
             mPendingShare = data.getLastPathSegment();
         }
     }
@@ -257,12 +227,12 @@ public class MainActivity extends Activity {
 
     private void deliverLocation(String callbackId, Location loc, String error) {
         String js = loc != null
-            ? "window.__nbLocationCallbacks && window.__nbLocationCallbacks['" + callbackId + "'] && window.__nbLocationCallbacks['" + callbackId + "'](" + loc.getLatitude() + "," + loc.getLongitude() + ",null)"
-            : "window.__nbLocationCallbacks && window.__nbLocationCallbacks['" + callbackId + "'] && window.__nbLocationCallbacks['" + callbackId + "'](null,null," + org.json.JSONObject.quote(error) + ")";
+            ? "window.__hshLocationCallbacks && window.__hshLocationCallbacks['" + callbackId + "'] && window.__hshLocationCallbacks['" + callbackId + "'](" + loc.getLatitude() + "," + loc.getLongitude() + ",null)"
+            : "window.__hshLocationCallbacks && window.__hshLocationCallbacks['" + callbackId + "'] && window.__hshLocationCallbacks['" + callbackId + "'](null,null," + org.json.JSONObject.quote(error) + ")";
         mWebView.evaluateJavascript(js, null);
     }
 
-    private static final String PREFS_NAME = "nobroker_swap_prefs";
+    private static final String PREFS_NAME = "home_swap_home_prefs";
     private static final String PREF_BACKEND_URL = "backend_url";
 
     // Backend URL resolution order:
@@ -312,7 +282,7 @@ public class MainActivity extends Activity {
 
         mVibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
 
-        // Optional override: adb shell am start -n in.nobroker.swap/.MainActivity -e backend_url http://HOST:3001
+        // Optional override: adb shell am start -n in.homeswaphome.swap/.MainActivity -e backend_url http://HOST:3001
         readShareIntent(getIntent());
         Intent launchIntent = getIntent();
         if (launchIntent != null && launchIntent.hasExtra("backend_url")) {
@@ -358,7 +328,7 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
 
         // Add JavaScript interface for native capabilities
-        mWebView.addJavascriptInterface(new NoBrokerNativeBridge(this), "NoBrokerNative");
+        mWebView.addJavascriptInterface(new HomeSwapHomeNativeBridge(this), "HomeSwapHomeNative");
 
         mWebView.setWebChromeClient(new WebChromeClient() {
             // <input type="file">: gallery / files, plus camera recording when the input asks for capture

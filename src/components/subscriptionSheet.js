@@ -86,7 +86,7 @@ export class SubscriptionSheet {
     this.el.innerHTML = `
       <div class="swap-dna-sheet sub-sheet" role="dialog" aria-labelledby="sub-title">
         <div class="swap-dna-header">
-          <div class="swap-dna-title" id="sub-title">${this.step === 'done' ? 'You are all set' : 'NoBroker Swap plans'}</div>
+          <div class="swap-dna-title" id="sub-title">${this.step === 'done' ? 'You are all set' : 'Home-Swap-Home plans'}</div>
           <button class="chat-close-btn" id="sub-close" aria-label="Close"></button>
         </div>
         <div class="swap-dna-body">

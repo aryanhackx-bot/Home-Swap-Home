@@ -17,8 +17,8 @@ export async function createShareLink(userId) {
 }
 
 async function shareNative(text, url) {
-  if (window.NoBrokerNative && typeof window.NoBrokerNative.shareText === 'function') {
-    window.NoBrokerNative.shareText(`${text}\n${url}`);
+  if (window.HomeSwapHomeNative && typeof window.HomeSwapHomeNative.shareText === 'function') {
+    window.HomeSwapHomeNative.shareText(`${text}\n${url}`);
     return 'shared';
   }
   if (navigator.share) {
@@ -65,7 +65,7 @@ export class ShareListingSheet {
           <button class="chat-close-btn" id="share-close" aria-label="Close"></button>
         </div>
         <div class="swap-dna-body">
-          <p class="kyc-lead">Post it on WhatsApp, Instagram or LinkedIn. Anyone who wants your home must join NoBroker Swap and verify with NB Trust before they can swap. Your contact details are never shown.</p>
+          <p class="kyc-lead">Post it on WhatsApp, Instagram or LinkedIn. Anyone who wants your home must join Home-Swap-Home and verify with HSH Trust before they can swap. Your contact details are never shown.</p>
           <div class="share-preview">${esc(l.text)}</div>
           <div class="share-link-row">
             <input class="form-input" id="share-url" value="${esc(l.url)}" readonly aria-label="Your share link" />
@@ -112,15 +112,15 @@ export class ShareListingSheet {
 
 // ---------- Receiving side: someone opened a shared link ----------
 
-const PENDING_KEY = 'nb_swap_pending_share';
+const PENDING_KEY = 'hsh_pending_share';
 
 /**
- * A share code from ?swap=CODE (browser) or the Android app link (nbswap://swap/CODE)
+ * A share code from ?swap=CODE (browser) or the Android app link (homeswaphome://swap/CODE)
  */
 export function readIncomingShare() {
   let code = new URLSearchParams(window.location.search).get('swap');
-  if (!code && window.NoBrokerNative && typeof window.NoBrokerNative.getPendingShare === 'function') {
-    code = window.NoBrokerNative.getPendingShare() || null;
+  if (!code && window.HomeSwapHomeNative && typeof window.HomeSwapHomeNative.getPendingShare === 'function') {
+    code = window.HomeSwapHomeNative.getPendingShare() || null;
   }
   try {
     if (code) sessionStorage.setItem(PENDING_KEY, code);

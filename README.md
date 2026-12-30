@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/brand-logo.png" alt="NoBroker Swap" width="320" />
+  <img src="docs/brand-logo.png" alt="Home-Swap-Home" width="320" />
 </p>
 
-<h1 align="center">Home-Swap-Home/h1>
+<h1 align="center">Home-Swap-Home</h1>
 
 <p align="center">
   Bilateral house swapping for inter-city relocation in India.<br />
@@ -17,7 +17,7 @@ When a tenant relocates from Bangalore to Pune, three parties lose money at once
 rent in two cities during the overlap and a brokerage in the new one. The old landlord carries vacant
 days. The new landlord has just finished carrying them.
 
-NoBroker Swap pairs tenants who are moving in opposite directions and turns two independent
+Home-Swap-Home pairs tenants who are moving in opposite directions and turns two independent
 transactions into one swap:
 
 - **Bilateral matching.** A candidate ranks high only when their home fits your requirements *and*
@@ -36,11 +36,11 @@ transactions into one swap:
 
 ```
                    Android APK (WebView shell)          Browser
-                   in.nobroker.swap                     http://localhost:5173
+                   in.homeswaphome.swap                     http://localhost:5173
                    ├─ MainActivity.java                 │
                    ├─ JS bridge: haptics, GPS,          │ Vite dev server
                    │  app version, backend URL,         │ (also signs dev requests
-                   │  HMAC request signing              │  via /__nb_sign, loopback only)
+                   │  HMAC request signing              │  via /__hsh_sign, loopback only)
                    └─ assets/ = the built web bundle    │
                              │                          │
                              └────────┬─────────────────┘
@@ -52,7 +52,7 @@ transactions into one swap:
                        ├─ liveApi.js         listings, swipes, matches, chat, uploads
                        ├─ ai.js              Gemini client, daily budget cap
                        ├─ nlpStandardizer.js free text → structured requirements (+ fallback)
-                       ├─ shareListing.js    public /s/:code pages and nbswap:// deep links
+                       ├─ shareListing.js    public /s/:code pages and homeswaphome:// deep links
                        ├─ downloadPage.js    APK download page with QR code
                        └─ db.js + schema.sql native node:sqlite, seeded with 16 listings
                                       │
@@ -71,7 +71,7 @@ Vanilla ES modules, no framework. Vite 6 builds it; the whole bundle is ~178 KB 
 | `src/components/` | Every screen and overlay: card deck, six-step onboarding, chat, match celebration, KYC, profile, vacation mode, subscription sheet, admin dashboard, live console, tutorial |
 | `src/engine/` | Match scoring, requirement conversation and merging, listing rules, geo client, image preparation |
 | `src/config/` | API base resolution, request signing, session storage, mobile keyboard handling |
-| `src/styles/` | Design tokens and screen styles (NoBroker red `#FD3752`, slate `#0F172A`) |
+| `src/styles/` | Design tokens and screen styles (red `#FD3752`, slate `#0F172A`) |
 
 ### Backend (`server/`)
 
@@ -89,8 +89,8 @@ into the Java layer, so it never ships inside the web bundle.
 ## 3. Features
 
 ### Onboarding — six steps
-1. **Account** — name, country code and phone, email, tenant or owner. A NoBroker SSO button
-   pre-fills the profile and any already-listed home.
+1. **Account** — name, country code and phone, email, tenant or owner. A "Continue with us" button
+   signs in as the built-in sample user and pre-fills a sample home.
 2. **City** — tier-1 tiles plus a searchable list of other cities.
 3. **Your home** — title, locality (typed or taken from GPS), rent, BHK, furnishing, availability
    date, and a description you can have written for you by Gemini.
@@ -116,12 +116,17 @@ into the Java layer, so it never ships inside the web bundle.
 - **Vacation mode** — short-term holiday swaps, presented as a premium feature.
 - **Subscriptions** — a freemium tier gate on premium listings and unlimited matches.
 - **Share a listing** — `POST /api/share` mints a code served as a public page at `/s/:code` and as
-  an `nbswap://swap/CODE` deep link into the app.
+  an `homeswaphome://swap/CODE` deep link into the app.
 - **Admin dashboard and live console** — `/admin` (alias `/metrics`), `/admin-console` and the
   `/api/events` stream give live SQLite telemetry, the swap funnel and metrics, all behind
   `ADMIN_TOKEN`.
 - **APK download page** — the backend serves the signed APK with a QR code at `/` and
-  `/nobroker-swap.apk`.
+  `/home-swap-home.apk`.
+
+### Buttons marked "Coming soon"
+My Profile lists three partner services whose buttons say "Coming soon" and cannot be tapped,
+because the services are not connected yet: **Landlord NOC draft**, **Packers & movers**, and
+**Rent & deposit escrow**. The list is `SERVICES` in `src/components/myProfileView.js`.
 
 ### Security
 - Every `/api` request carries `HMAC-SHA256(APP_SIGNING_KEY, METHOD \n PATH?QUERY \n TS \n NONCE \n SHA256(BODY))`.
@@ -166,9 +171,9 @@ not work by design: the backend refuses unsigned requests.
 | `PORT` / `HOST` | `3001` / `127.0.0.1` | Listen address. Set `HOST=0.0.0.0` only for approved LAN use |
 | `DB_PATH` | `server/database.sqlite` | SQLite file |
 | `UPLOAD_DIR` | `server/uploads` | Photo storage |
-| `APK_PATH` | `nobroker-swap.apk` | APK served by the download page |
+| `APK_PATH` | `home-swap-home.apk` | APK served by the download page |
 | `PUBLIC_BASE_URL` | — | Base for share links and QR codes |
-| `NB_BACKEND_URL` | — | Backend address compiled into the APK |
+| `HSH_BACKEND_URL` | — | Backend address compiled into the APK |
 
 Generate a key with:
 
@@ -184,7 +189,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 | `npm run build` | Production bundle into `dist/` |
 | `npm run preview` | Serve the built bundle |
 | `npm run server` | Express API on 3001 |
-| `npm run build:apk` | Build, sync assets, compile and sign `nobroker-swap.apk` |
+| `npm run build:apk` | Build, sync assets, compile and sign `home-swap-home.apk` |
 | `npm run reset:demo` | Delete live sign-ups, their listings, chats and photos; keep the seed data |
 | `tools/go_public.sh` | Put the demo on the internet through a Cloudflare quick tunnel and rebuild the APK with that address |
 | `tools/install_on_device.sh` | Push the APK to a connected device over ADB |
@@ -199,7 +204,7 @@ the Bearer session token.
 | Method | Path | Purpose |
 | :-- | :-- | :-- |
 | `POST` | `/users/signup` | Create the profile, listing and requirements; returns the session token |
-| `POST` | `/auth/nobroker-sso` | One-tap sign-in with a NoBroker profile |
+| `POST` | `/auth/demo-sso` | One-tap sign-in as the built-in sample user |
 | `GET` | `/users/:id` 🔑 | Profile, listing and requirements |
 | `PATCH` | `/users/:id` 🔑 | Update profile, listing, vacation mode or plan |
 | `POST` | `/verify/email` | Email verification code |
@@ -224,7 +229,7 @@ the Bearer session token.
 | `GET` | `/ml/dataset` | Match features exported for offline analysis |
 | `GET` | `/health`, `/healthz` | Liveness |
 
-Public, outside `/api`: `/` (APK download page), `/nobroker-swap.apk`, `/s/:code` (shared listing),
+Public, outside `/api`: `/` (APK download page), `/home-swap-home.apk`, `/s/:code` (shared listing),
 `/healthz`, and the admin pages `/admin`, `/metrics` and `/admin-console`.
 
 ---
@@ -232,12 +237,15 @@ Public, outside `/api`: `/` (APK download page), `/nobroker-swap.apk`, `/s/:code
 ## 6. Android build
 
 ```bash
-NB_BACKEND_URL=http://192.168.1.20:3001 npm run build:apk
+HSH_BACKEND_URL=http://192.168.1.20:3001 npm run build:apk
 ```
 
 The script builds the web bundle, copies it into `android/assets/`, compiles `MainActivity.java`,
 packages the resources, converts the bytecode to Dalvik dex, aligns and signs the APK with `android/debug.keystore` (created on first
-run), and verifies the signature. The result is `nobroker-swap.apk` (~450 KB).
+run), and verifies the signature. The result is `home-swap-home.apk` (~450 KB).
+
+The copy in this repository was built with a throwaway key and no server address, so rebuild it with your
+own `.env` before using it. An APK contains its signing key: do not publish one that uses a key you rely on.
 
 The JS bridge exposes `getPlatform`, `getAppVersion`, `triggerHaptic`, `logEvent`,
 `requestLocation`, `getSuggestedBackendUrl`, `setBackendUrl` and the request signer to the web layer.
@@ -271,4 +279,4 @@ A hackathon prototype, complete end to end: sign-up, matching, chat, swap confir
 the Android app all run against the real backend. Known prototype shortcuts: the video tour check is
 simulated, KYC is not wired to a real identity provider, and photos and the database live on the
 host filesystem. Production would need managed Postgres, object storage, a stable domain, Play
-Integrity and real NoBroker SSO.
+Integrity and a real sign-in provider.
