@@ -1,0 +1,49 @@
+User onboarding:
+Step 2 of 5
+Have placeholder text in form filling indicating users what they want
+Current Monthly Rent(INR) and Configuration in the form should be on the same line
+Have a list of cities, with Tier 1 cities having their little svg icons like in Bookmyshow representing their city, for this exact reason have the City selector on a completely different page, in the onboarding  step make it a spearate step.
+Allow the user to use current location for locality(Google Maps API) and have an AI help AI generate a description in their easily
+Step 3 of 5
+In the image analysis window, I know it's just a mock-up currently but allow the user to upload or record a video of the house instead of setting a time-limit to record the entire house, we can still make a file size limit though
+Step 5 of 5
+User shouldn't see the transformed JSON payload console beneath prompt.
+In the entire form filling process whenever the keyboard pulls up it ruins the UI elements of the app, find some way to fix that
+Thanks to the JSON payload generated, I was able to see that after I typed in Want flats near New Noida it just generated the payload saynig DelhiNCR under targeteCity which is incorrecty it should prompt user to tell the correct location if they are saying something inorrect.
+Also even have an interactible map interface within that area, use Google Maps API the user has mentioned which allows the user to drop the exact pin. With a slider to select the range of the area within that pin, the app should show the user matches this should be integrated in the ML as well, and when the desired candidates for our user end within that area, it should show in-app stating that, do you want to increase your range to see more properties, or something.
+When I share it my location it just takes it and acknowledges that it has taken it, but it should then prompt me to tell all the required details one by one
+
+
+
+Post On-boarding:
+ Tutorial:
+ 	Introducing all the elements and all lines to user at once canbe a little hasty and doesn't look nice instead show each arrow one by one, as the user presses next to see the next step of the tutorial, next button should be small on the bottom of the screen. Keep the dark-ish overlay throughout the tutorial, also add a skip button on the top right but if the user presses next remove the skip button from the top right
+ 	
+ Card decks:
+ 	When scrolling the card should go down, and image shouldn't be attached with the scroll down keep the scroll natural, and nav bar should bleed in with the text, for that exact reason, the navbar should hide as the user scrolls down, in a fade effect bleeding in, the current gap between the card and the bottom nav bar should not be there
+ 	
+ 	Don't keep all the images, on the top give the user when making their profile to have complete customization over the order in which they want to show and keep text. Mandated to keeping image always on the top of the profile though, images can still be stacked in one section like now. Allow the user to add at max, 8 images and make some formula which lets them add more images w.r.t no. of BHK of house they have. Keep minimum images to 4 to setup any account irrespective of no. of BHK, and keep 8 images max till 2 BHK.
+ 	
+ 	Instead of having a full blown Why this match button on the bottom of the image, just add a small i button you've currently used, on the top right of the image section.
+ 	In the same info icon that you'll make on the top right, keep it grey and dull if the property is not Nobroker verified, but then change it to the green highlighted "i" icon like it is now, if it's VERIFIED by no broker. When the user clicks this button both these information are show to the user, and when they tap anywhere outside the box the box minimizes again
+ 	Remove the image counter on the bottom right of the images, since we already have a
+ 	
+ 	Remove the heart and cross buttons from the card deck, since swipe already does that. But keep an undo button on top of the deck incase someone swipes incorrectly by mistake
+ 	IN the card where it descirbes about the user, add their position whether they're a tenant looking for  aswap or aOwner looking for a swap.
+ 	Other sections:
+ 	Currently My proile section doesn't work, Remove services section since all of those services can be shown as features in my profile itself.
+ 	Make it so that clicking on the dowqnload landlord NOC Draft, redirects or tries to open the Nobroker app, which is currently present in the services section in our app.
+ 	
+Extra new features to add:
+ 	Add a simple chat summarizer within each chat between the users and it's clients so that reads their chat and the users can summon it, for any draft document.
+ 	
+ 	
+ 	
+ 	Once the onboarding of the user is done with these basic requirements we do in onboarding, have them EXtra verify their proifle using an eKYC method and upload their current Property certificate, also in the 
+ 	
+ 	
+ 	
+ 	
+
+	Add a new navbar called Vacation, with a plane going around the globe animation when clicked on it, explaining that it offers free swap temporary few days swap between 2 people, this is a COMPLTELY premium feature like aitbnb BUT swap, this is where you can any international location and stuff, just state that it's under construction for now
+		
