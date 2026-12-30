@@ -257,7 +257,7 @@ The JS bridge exposes `getPlatform`, `getAppVersion`, `triggerHaptic`, `logEvent
 ```
 ├── android/           WebView shell: manifest, resources, MainActivity.java, built assets
 ├── dist/              Production web bundle (committed; the APK is built from it)
-├── docs/              Tech-stack FAQ, demo script, market research, pitch deck, brand logo
+├── docs/              Tech-stack FAQ, demo script, market research, brand logo
 ├── public/            Static brand assets copied into the bundle
 ├── server/            Express API, SQLite schema and access, security, AI, share pages
 ├── src/               Frontend components, engines, config and styles
